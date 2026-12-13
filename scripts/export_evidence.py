@@ -54,9 +54,9 @@ def main():
   t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e9f1f6')),('VALIGN',(0,0),(-1,-1),'TOP'),('LINEBELOW',(0,0),(-1,0),.8,colors.HexColor('#0b7a85')),('BOTTOMPADDING',(0,0),(-1,-1),8),('TOPPADDING',(0,0),(-1,-1),6)]));story.append(t)
  def page(): story.append(PageBreak())
  para('OBSERVABLE MCP','Title');para('A step-by-step team build guide','Heading1');para(title,'Heading2')
- para('Prepared 13 December 2026. The personal four-call proof uses two delegated people and actual Codex MCP calls, joined to Azure gateway decisions and backend responses. Expanded negative tests, five-client/two-subscription proof, Sentinel and corporate acceptance remain separate, unexecuted gates.' if core_pass else 'Personal Azure proof first. Fresh corporate replay second. Prepared 13 December 2026. Partial progress only; no corporate acceptance claim.')
+ para('Prepared 13 December 2026. The personal four-call proof uses two delegated test identities and actual Codex MCP calls, joined to Azure gateway decisions and backend responses. Expanded negative tests, five-client/two-subscription proof, Sentinel and corporate acceptance remain separate, unexecuted gates.' if core_pass else 'Personal Azure proof first. Fresh corporate replay second. Prepared 13 December 2026. Partial progress only; no corporate acceptance claim.')
  table([['Control','Current evidence'],['Subscription',status['subscription']],['Azure foundation',status['foundation']],['Two delegated identities',status['identity']],['Validation to date',status['tests']],['Live business proof','Four actual tool calls reconciled: three valid vendor results; Reader search denied before forwarding' if core_pass else 'Zero accepted cases'],['Cost direction','Lab deletion independently verified; no new licenses; settled usage charges may arrive later' if cleaned else 'Lowest supported tiers; no new licenses; delete lab after evidence export']],[170,330])
- para('What this must eventually prove','Heading2');para('Security can reconstruct who requested an approved tool, which client and gateway handled it, which role allowed or denied it, whether it reached the vendor, and what result the client received. A shared service account cannot prove the person.')
+ para('What this must eventually prove','Heading2');para('Security can reconstruct who requested an approved tool, which client and gateway handled it, which role allowed or denied it, whether it reached the vendor, and what result the client received. This run used one operator and two disposable identities. It proves account/role attribution; it does not attest two separate humans or an agent identity.')
  para('Evidence key: LIVE means observed in the named environment. SIMULATED means a local fixture. DOCUMENTED means vendor documentation only. PENDING means no adequate evidence yet.')
  page();head(1,'Understand the four sides');story.append(Architecture());story.append(Spacer(1,10))
  table([['Side','Owns','Proof to retain'],['Person and client','Two separate Entra sessions; Codex configuration and tool invocation','Different user OIDs, client registration, actual tool calls and UTC'],['Entra directory','API scope Mcp.Invoke and Reader/Analyst app roles','Dated direct grants, validated delegated token claims'],['Azure gateway','JWT validation, strict action checks, deny before forwarding','Deployed policy digest, gateway request ID and decision trace'],['Observability and vendor','Workspace evidence and independent tool result','Linked trace + transport + client result; vendor user unknown for public calls']],[105,195,200])
@@ -87,7 +87,7 @@ def main():
  step(2,'Generate a private saved plan and review every change.','Current foundation design: six additions, no borrowed-resource changes. Check SKU, region, public exposure and deletion scope.')
  code('terraform -chdir=infra/envs/personal-a plan \\\n  -out=<private-absolute-plan-path>\nterraform -chdir=infra/envs/personal-a apply \\\n  <private-absolute-plan-path>')
  step(3,'Wait for Azure to finish provisioning, then read back.','A running apply or Activating state is not success. Inspect the exact process and resource state rather than restarting on a wait timeout.')
- step(4,'Keep vendor traffic closed until controls are complete.','The foundation root contains no forwarding API. Its service policy denies requests. The native MCP API and per-user policy are deployed; Both delegated identities are verified in live traces. Named backend wiring and endpoint key mcp were required by the live service; message produced an empty API-backed server. Protocol metadata is stripped before the fixed vendor route; exact business arguments remain enforced.')
+ step(4,'Keep vendor traffic closed until controls are complete.','The foundation root contains no forwarding API. Its service policy denies requests. The native MCP API and per-user policy are deployed; both delegated identities are verified in live traces. Named backend wiring and endpoint key mcp were required by the live service; message produced an empty API-backed server. Protocol metadata is stripped before the fixed vendor route; exact business arguments remain enforced.')
  para('Offline contract tests prove fixture decisions, duplicate-key rejection and zero fake-backend calls on deny. They do not execute APIM policy, validate real JWTs or establish Azure enforcement. Do not present the Python model as the deployed security boundary.')
  page();head(5,'Enable and test the actual MCP route')
  step(1,'Pin the current official vendor profile and schemas.','The legacy hub_repo_search tool was absent. A public PTC profile exposes hf_repo_info and hf_models_search; the owner approved these equivalents for the unchanged Reader/Analyst proof.')
@@ -99,10 +99,10 @@ def main():
  page();head(6,'Let Security reconstruct the evidence')
  step(1,'Query actual decision events.','Substitute tenant, component, run and gateway IDs in queries/decisions.kql. First verify the actual Properties.audit schema.')
  step(2,'Link decision, transport and client result by gateway and request ID.','An allow decision is permission to forward; it is not proof of successful forwarding. HTTP 200 may contain an MCP error.')
- step(3,'Reconcile the clean four-call window.','Exactly two people, three allows and one deny, one client registration, one policy version and no unexplained attempts.')
+ step(3,'Reconcile the clean four-call window.','Exactly two test identities, three allows and one deny, one client registration, one policy version and no unexplained attempts.')
  step(4,'Run negative tests separately.','Wrong issuer/audience/client/scope/role, extra operation, another repository, unknown tool, malformed or duplicate JSON, timeout and vendor error. Denials must produce zero forwarded calls.')
  step(5,'Add detection only after live cross-client evidence exists.','The correlation KQL template is not a Sentinel incident. Later P3 requires real Teams, Foundry and Codex events plus a scheduled alert and incident with correct account entity mapping.')
- 
+
  if core_pass:
   table([['Case','Verified gateway request ID']]+[[r['case'],r['request_id']] for r in proof['cases']],[50,450])
  para('Retain: cases.csv, steps.csv, sanitized assignment snapshots, policy/schema digests, exact KQL, exported query rows and client result categories. Keep argument bodies, prompts, tokens and session IDs out of the shared bundle. Independent vendor-user attribution remains unknown for anonymous public calls.')
@@ -123,7 +123,7 @@ def main():
  para('References','Heading2')
  for url in ['https://learn.microsoft.com/en-us/azure/api-management/expose-existing-mcp-server','https://learn.microsoft.com/en-us/azure/api-management/monitor-mcp-servers','https://github.com/huggingface/hf-mcp-server','https://learn.chatgpt.com/docs/config-file/config-reference','https://prices.azure.com/api/retail/prices']:
   story.append(Paragraph('<link href="'+url+'" color="#0b7a85">'+escape(url)+'</link>',styles['SmallText']))
- page();head(9,'Evidence index for this partial run')
+ page();head(9,'Evidence index and remaining gates')
  table([['Step','Observed evidence','Boundary'],['M00-S03','Portal/CLI match; subscription and role read-back','Personal tenant only'],['M02-S01','tests/; both roots validate; clean-replay.json','Offline/structural checks, not Azure policy execution'],['M03-S01','identity-verification.json: both roles, distinct users, assignment required','Both delegated identities verified in actual gateway traces'],['M04-S01','foundation-plan digest; foundation-apply.txt and live provisioning state','Foundation + route deployed; both roots show zero drift'],['M05-S01','hf-schema-ptc.json; vendor-smoke.json V1/V2','Vendor preflight separate from accepted Codex cases'],['M06-S01','four-call-reconciliation.json; client JSONL + AppTraces + GatewayLogs','Exactly four business calls; 3 valid allows, 1 terminal denial'],['M10-S01','Rendered PDF; replay.zip; cleanup read-back','Personal core handoff; broader plan gates remain unexecuted']],[80,260,160])
  para('Private run evidence is retained under runs/<run-id>/evidence/. steps.csv compilation timestamps are explicitly labeled; original service logs preserve original action times. Earlier failed attempts are preserved separately. The accepted window contains exactly four actual business tool calls: two overview responses with the same public fixture, one search with two results, and one Reader search denied with missing_analyst. Each gateway-generated request ID matches the client reference and GatewayLogs. All three allows have backend HTTP 200 and valid client results; the denial has HTTP 403, no backend response and a deployed terminal return branch.')
  para('The source ZIP contains templates, scripts, tests, pinned schemas, a sanitized plan and SOURCE_MANIFEST.csv. It excludes private run data, tokens, passwords, real variable files, Terraform state and saved binary plans. SHA256SUMS covers the final local PDF and ZIP.')
@@ -131,9 +131,11 @@ def main():
  def footer(canvas,doc):
   canvas.setStrokeColor(colors.HexColor('#d3dfe8'));canvas.line(40,40,572,40);canvas.setFont('Helvetica',8);canvas.setFillColor(colors.HexColor('#4e6478'));canvas.drawString(40,27,'Observable MCP | '+title);canvas.drawRightString(572,27,str(doc.page))
  pdf=out/'pdf/evidence-report.pdf';SimpleDocTemplate(str(pdf),pagesize=(612,792),rightMargin=50,leftMargin=50,topMargin=42,bottomMargin=52,title='Observable MCP - team build guide').build(story,onFirstPage=footer,onLaterPages=footer)
+ from engineering_appendix import append_to_report
+ engineering_pdf=append_to_report(pdf,status,args.synthetic)
  # Use a strict source allowlist. Never archive private runs, variable files or state.
  files=[]
- for root in ['README.md','.gitignore','.gitattributes','requirements-report.txt','docs','fixtures','identity','infra','policy','queries','scripts','tests']:
+ for root in ['README.md','.gitignore','.gitattributes','requirements-report.txt','assets','docs','fixtures','identity','infra','policy','queries','scripts','tests']:
   path=ROOT/root
   for f in ([path] if path.is_file() else sorted(path.rglob('*'))):
    if not f.is_file() or any(x in f.parts for x in ['.terraform','__pycache__']):continue
@@ -156,6 +158,6 @@ def main():
   manifest+='SOURCE_REVISION.txt,'+hashlib.sha256(revision.encode()).hexdigest()+'\n'
   z.writestr('SOURCE_MANIFEST.csv',manifest)
  with (out/'SHA256SUMS').open('w') as f:
-  for item in [pdf,out/'replay.zip']:f.write(hashlib.sha256(item.read_bytes()).hexdigest()+'  '+str(item.relative_to(out))+'\n')
+  for item in [pdf,engineering_pdf,out/'replay.zip']:f.write(hashlib.sha256(item.read_bytes()).hexdigest()+'  '+str(item.relative_to(out))+'\n')
  print('Created local progress PDF, allowlisted source ZIP and SHA256SUMS.')
 if __name__=='__main__':main()

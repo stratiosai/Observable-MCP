@@ -6,7 +6,7 @@ permissions, gateway decision evidence, and a portable enterprise replay.
 **The personal four-call proof passed.** Actual Codex calls from two delegated
 users produced three valid public vendor results and a Reader search denied
 before forwarding. Client evidence, signed-identity traces and GatewayLogs agree.
-Cleanup is in progress; the PDF labels remaining expanded-plan/corporate gates.
+The active lab and disposable directory identities were deleted after evidence export. The PDF labels remaining expanded-plan/corporate gates.
 The Python contract tests are an offline model, not the deployed security layer.
 
 Native Codex OAuth hit an Entra resource-indicator incompatibility. The current
@@ -113,3 +113,5 @@ reads sanitized run status. Its source ZIP excludes runs, actual variable files,
 state, caches, saved plans and credentials. Render and inspect the PDF before
 sharing. Destroy the route root before the foundation root so resource ownership
 remains consistent. Role/identity cleanup uses the private created-object mapping.
+
+The report includes the reviewed [architecture image](assets/architecture-tested.png) and a principal-engineer appendix covering trust boundaries, all 32 policy audit fields, acceptance evidence and explicit gaps. `scripts/export_evidence.py` builds both the combined report and standalone engineering reference. The diagram was generated with built-in imagegen; the prompt record is in `docs/architecture-prompt.md`.
