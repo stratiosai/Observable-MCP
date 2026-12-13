@@ -1,28 +1,23 @@
 """Actual Codex OAuth/case runner using invocation-only config overrides.
 No global config edits, token dumps, password automation or raw-token files.
 """
-import argparse,datetime,json,os,pathlib,subprocess,sys,tomllib,uuid
+import argparse,datetime,json,os,pathlib,subprocess,sys,uuid
 
 OVERVIEW={'repos':['openai-community/gpt2'],'kind':'model','fields':['license','downloads','pipelineTag']}
 SEARCH={'query':'gpt2','limit':2}
 
+def toml_value(value):
+    if isinstance(value,dict):return '{'+', '.join(json.dumps(k)+' = '+toml_value(v) for k,v in value.items())+'}'
+    return json.dumps(value)
+
 def settings(server,url,client_id,api_app_id,case_ref=None):
-    result={f'mcp_servers.{server}.url':url,f'mcp_servers.{server}.oauth.client_id':client_id,
-        f'mcp_servers.{server}.oauth.callback_port':8400,
-        f'mcp_servers.{server}.oauth.callback_url':'http://localhost:8400/callback',
-        'mcp_oauth_callback_url':'http://localhost:8400/callback',
-        f'mcp_servers.{server}.scopes':['api://'+api_app_id+'/Mcp.Invoke'],
-        f'mcp_servers.{server}.enabled_tools':['hf_repo_info','hf_models_search'],
-        f'mcp_servers.{server}.startup_timeout_sec':60,
-        f'mcp_servers.{server}.tool_timeout_sec':60}
-    if case_ref:result[f'mcp_servers.{server}.http_headers']={'x-mcp-case-ref':case_ref}
-    # Inspect only MCP registration names to disable other entries for this invocation.
-    config=pathlib.Path.home()/'.codex/config.toml'
-    if config.exists():
-        names=tomllib.loads(config.read_text()).get('mcp_servers',{}).keys()
-        for name in names:
-            if name!=server:result[f'mcp_servers.{json.dumps(name)}.enabled']=False
-    return [value for k,v in result.items() for value in ['-c',k+'='+json.dumps(v)]]
+    spec={'url':url,'auth':'oauth','oauth':{'client_id':client_id,'callback_port':8400,'callback_url':'http://localhost:8400/callback'},
+        'scopes':['api://'+api_app_id+'/Mcp.Invoke'],'enabled_tools':['hf_repo_info','hf_models_search'],
+        'startup_timeout_sec':60,'tool_timeout_sec':60}
+    if case_ref:spec['http_headers']={'x-mcp-case-ref':case_ref}
+    # Replace the table for this invocation: even disabled legacy entries can
+    # fail this CLI's transport parser. Never edit the owner's global config.
+    return ['-c','mcp_servers='+toml_value({server:spec}),'-c','mcp_oauth_callback_url="http://localhost:8400/callback"']
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('action',choices=['login','logout','case']);p.add_argument('--identity-map',required=True);p.add_argument('--url',required=True);p.add_argument('--user',choices=['reader','analyst'],required=True);p.add_argument('--case',choices=['C1','C2','C3','C4']);p.add_argument('--output-dir',required=True);a=p.parse_args()

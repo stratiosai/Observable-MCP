@@ -1,6 +1,7 @@
 """Generate the reviewed APIM policy template. Contains no environment IDs."""
 from pathlib import Path
 import xml.etree.ElementTree as E
+import re, html
 p=E.Element('policies');i=E.SubElement(p,'inbound')
 def node(parent,tag,attrs=None,text=None):
  n=E.SubElement(parent,tag,attrs or {});n.text=text;return n
@@ -19,7 +20,7 @@ var tid = jwt.Claims.ContainsKey("tid") ? jwt.Claims["tid"][0] : "";
 var client = jwt.Claims.ContainsKey("azp") ? jwt.Claims["azp"][0] : "";
 var result = new JObject();
 result["schema"] = "mcp.lab.v1"; result["stage"] = "decision";
-result["runId"] = "${run_id}"; result["gatewayResourceId"] = "${gateway_id}";
+result["runId"] = "${run_id}"; result["gatewayResourceId"] = string.Join("/", new [] { "", "subscriptions", "${subscription_id}", "resourceGroups", "${resource_group_name}", "providers", "Microsoft.ApiManagement", "service", "${gateway_name}" });
 result["gatewaySub"] = "${subscription_id}"; result["requestId"] = context.RequestId.ToString();
 result["serverKey"] = "hf-lab"; result["tid"] = tid; result["userOid"] = oid;
 result["principalType"] = "user"; result["clientId"] = client; result["surface"] = "Codex";
@@ -32,14 +33,11 @@ if (role.Length != 1 || (role[0] != "Mcp.Reader" && role[0] != "Mcp.Analyst")) {
 var allowedHeaders = new [] { "host", "authorization", "content-type", "content-length", "accept", "accept-encoding", "accept-language", "user-agent", "connection", "mcp-protocol-version", "mcp-session-id", "origin", "traceparent", "tracestate", "x-request-id", "x-mcp-case-ref" };
 foreach (var key in context.Request.Headers.Keys) { if (!allowedHeaders.Contains(key.ToLowerInvariant())) { result["reason"] = "unapproved_header"; return result.ToString(Newtonsoft.Json.Formatting.None); } }
 if (context.Request.Method != "POST") { result["reason"] = "unsupported_http_method"; return result.ToString(Newtonsoft.Json.Formatting.None); }
-if (!context.Request.Headers.GetValueOrDefault("Content-Type", "").Split(';')[0].Trim().Equals("application/json", StringComparison.OrdinalIgnoreCase)) { result["reason"] = "invalid_content_type"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+if (!context.Request.Headers.GetValueOrDefault("Content-Type", "").Split((char)59)[0].Trim().Equals("application/json", StringComparison.OrdinalIgnoreCase)) { result["reason"] = "invalid_content_type"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 var caseRef = context.Request.Headers.GetValueOrDefault("x-mcp-case-ref", "");
 if (caseRef != "" && !System.Text.RegularExpressions.Regex.IsMatch(caseRef, "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")) { result["reason"] = "invalid_case_reference"; return result.ToString(Newtonsoft.Json.Formatting.None); }
-// Operator correlation only. Never trust this header for identity or authorization.
 result["clientCaseRef"] = caseRef;
 var raw = (string)context.Variables["raw"];
-// Public ASCII fixture: reject escape syntax before checking duplicate property names.
-// This intentionally rejects otherwise legal escaped strings outside this pilot.
 if (raw.Length > 16384 || raw.Contains("\\\\")) { result["reason"] = "oversized_or_escaped_body"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 if (raw.Contains("//") || raw.Contains("/*") || System.Text.RegularExpressions.Regex.IsMatch(raw, @",\\s*[}\\]]")) { result["reason"] = "nonstandard_json"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 var keys = System.Text.RegularExpressions.Regex.Matches(raw, "\\\"([^\\\"]*)\\\"\\\\s*:");
@@ -103,5 +101,12 @@ node(w,'cache-store-value',{'key':'@("mcp-session:" + context.Response.Headers.G
 t=node(o,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.transport');node(t,'metadata',{'name':'audit','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["stage"]="transport"; e["transportStatus"]=context.Response.StatusCode; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
 e=node(p,'on-error');t=node(e,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.error');node(t,'metadata',{'name':'audit','value':'@{ var e = context.Variables.ContainsKey("decisionJson") ? JObject.Parse((string)context.Variables["decisionJson"]) : new JObject(); e["schema"]="mcp.lab.v1"; e["stage"]="error"; e["runId"]="${run_id}"; e["serverKey"]="hf-lab"; e["requestId"]=context.RequestId.ToString(); e["errorClass"]=context.LastError.Source; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
 r=node(e,'return-response');node(r,'set-status',{'code':'@(!context.Variables.ContainsKey("jwt") ? 401 : 502)','reason':'@(!context.Variables.ContainsKey("jwt") ? "Unauthorized" : "Gateway processing failed")'});h=node(r,'set-header',{'name':'WWW-Authenticate','exists-action':'override'});node(h,'value',text='Bearer resource_metadata="${gateway_url}/mcp-auth/.well-known/oauth-protected-resource"');h=node(r,'set-header',{'name':'x-mcp-request-id','exists-action':'override'});node(h,'value',text='@(context.RequestId.ToString())');h=node(r,'set-header',{'name':'Content-Type','exists-action':'override'});node(h,'value',text='application/json');node(r,'set-body',text='{"error":"authentication_or_gateway_processing_failed"}')
-E.indent(p);Path('policy/mcp.xml.tftpl').write_text(E.tostring(p,encoding='unicode')+'\n')
+E.indent(p, space="\t")
+xml=E.tostring(p,encoding='unicode').replace('\n', '\r\n').replace('&#10;', '\n')
+def raw_expression(match):
+    # APIM rawxml's expression reader must see real C# quote characters.
+    value=html.unescape(match.group(2)).replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
+    return match.group(1)+'="'+value+'"'
+xml=re.sub(r'(\b(?:value|condition|key|code|reason))="(@(?:\{|\().*?)"',raw_expression,xml,flags=re.S)
+Path('policy/mcp.xml.tftpl').write_bytes(xml.encode())
 print('Generated environment-free candidate policy; Azure compilation and live tests are still required.')

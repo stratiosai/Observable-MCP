@@ -54,14 +54,16 @@ data "azurerm_api_management" "pilot" {
 locals {
   gateway_url = trimsuffix(data.azurerm_api_management.pilot.gateway_url, "/")
   bindings = {
-    tenant_id       = var.tenant_id
-    subscription_id = var.subscription_id
-    api_app_id      = var.api_app_id
-    client_id       = var.client_id
-    run_id          = var.run_id
-    gateway_id      = data.azurerm_api_management.pilot.id
-    gateway_url     = local.gateway_url
-    policy_version  = "ptc-p1-${substr(filesha256("${path.module}/../../../policy/mcp.xml.tftpl"), 0, 12)}"
+    tenant_id           = var.tenant_id
+    subscription_id     = var.subscription_id
+    api_app_id          = var.api_app_id
+    client_id           = var.client_id
+    run_id              = var.run_id
+    gateway_id          = data.azurerm_api_management.pilot.id
+    gateway_url         = local.gateway_url
+    resource_group_name = var.resource_group_name
+    gateway_name        = var.gateway_name
+    policy_version      = "ptc-p1-${substr(filesha256("${path.module}/../../../policy/mcp.xml.tftpl"), 0, 12)}"
   }
 }
 resource "azapi_resource" "mcp" {
@@ -78,7 +80,7 @@ resource "azapi_resource" "mcp" {
       subscriptionRequired = false
       mcpProperties = {
         transportType = "streamable"
-        endpoints     = [{ name = "message", uriTemplate = "/mcp" }]
+        endpoints     = { message = { uriTemplate = "/mcp" } }
       }
     }
   }

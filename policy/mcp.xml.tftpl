@@ -1,97 +1,163 @@
 <policies>
-  <inbound>
-    <validate-azure-ad-token tenant-id="${tenant_id}" header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" output-token-variable-name="jwt">
-      <client-application-ids>
-        <application-id>${client_id}</application-id>
-      </client-application-ids>
-      <audiences>
-        <audience>${api_app_id}</audience>
-      </audiences>
-      <required-claims>
-        <claim name="scp" match="any" separator=" ">
-          <value>Mcp.Invoke</value>
-        </claim>
-      </required-claims>
-    </validate-azure-ad-token>
-    <set-variable name="raw" value="@(context.Request.Body.As&lt;string&gt;(preserveContent: true))" />
-    <set-variable name="decisionJson" value="@{&#10;var jwt = (Jwt)context.Variables[&quot;jwt&quot;];&#10;var role = jwt.Claims.ContainsKey(&quot;roles&quot;) ? jwt.Claims[&quot;roles&quot;] : new string[0];&#10;var oid = jwt.Claims.ContainsKey(&quot;oid&quot;) ? jwt.Claims[&quot;oid&quot;][0] : &quot;&quot;;&#10;var tid = jwt.Claims.ContainsKey(&quot;tid&quot;) ? jwt.Claims[&quot;tid&quot;][0] : &quot;&quot;;&#10;var client = jwt.Claims.ContainsKey(&quot;azp&quot;) ? jwt.Claims[&quot;azp&quot;][0] : &quot;&quot;;&#10;var result = new JObject();&#10;result[&quot;schema&quot;] = &quot;mcp.lab.v1&quot;; result[&quot;stage&quot;] = &quot;decision&quot;;&#10;result[&quot;runId&quot;] = &quot;${run_id}&quot;; result[&quot;gatewayResourceId&quot;] = &quot;${gateway_id}&quot;;&#10;result[&quot;gatewaySub&quot;] = &quot;${subscription_id}&quot;; result[&quot;requestId&quot;] = context.RequestId.ToString();&#10;result[&quot;serverKey&quot;] = &quot;hf-lab&quot;; result[&quot;tid&quot;] = tid; result[&quot;userOid&quot;] = oid;&#10;result[&quot;principalType&quot;] = &quot;user&quot;; result[&quot;clientId&quot;] = client; result[&quot;surface&quot;] = &quot;Codex&quot;;&#10;result[&quot;scope&quot;] = &quot;Mcp.Invoke&quot;; result[&quot;roles&quot;] = new JArray(role);&#10;result[&quot;policyVersion&quot;] = &quot;${policy_version}&quot;; result[&quot;decision&quot;] = &quot;deny&quot;;&#10;result[&quot;reason&quot;] = &quot;invalid_request&quot;; result[&quot;branch&quot;] = &quot;deny_pre_forward&quot;;&#10;result[&quot;method&quot;] = &quot;unknown&quot;; result[&quot;tool&quot;] = &quot;unknown&quot;; result[&quot;action&quot;] = &quot;unknown&quot;;&#10;if (oid == &quot;&quot; || tid != &quot;${tenant_id}&quot; || client != &quot;${client_id}&quot;) { result[&quot;reason&quot;] = &quot;invalid_identity&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;if (role.Length != 1 || (role[0] != &quot;Mcp.Reader&quot; &amp;&amp; role[0] != &quot;Mcp.Analyst&quot;)) { result[&quot;reason&quot;] = &quot;unknown_or_conflicting_roles&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;var allowedHeaders = new [] { &quot;host&quot;, &quot;authorization&quot;, &quot;content-type&quot;, &quot;content-length&quot;, &quot;accept&quot;, &quot;accept-encoding&quot;, &quot;accept-language&quot;, &quot;user-agent&quot;, &quot;connection&quot;, &quot;mcp-protocol-version&quot;, &quot;mcp-session-id&quot;, &quot;origin&quot;, &quot;traceparent&quot;, &quot;tracestate&quot;, &quot;x-request-id&quot;, &quot;x-mcp-case-ref&quot; };&#10;foreach (var key in context.Request.Headers.Keys) { if (!allowedHeaders.Contains(key.ToLowerInvariant())) { result[&quot;reason&quot;] = &quot;unapproved_header&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); } }&#10;if (context.Request.Method != &quot;POST&quot;) { result[&quot;reason&quot;] = &quot;unsupported_http_method&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;if (!context.Request.Headers.GetValueOrDefault(&quot;Content-Type&quot;, &quot;&quot;).Split(';')[0].Trim().Equals(&quot;application/json&quot;, StringComparison.OrdinalIgnoreCase)) { result[&quot;reason&quot;] = &quot;invalid_content_type&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;var caseRef = context.Request.Headers.GetValueOrDefault(&quot;x-mcp-case-ref&quot;, &quot;&quot;);&#10;if (caseRef != &quot;&quot; &amp;&amp; !System.Text.RegularExpressions.Regex.IsMatch(caseRef, &quot;^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$&quot;)) { result[&quot;reason&quot;] = &quot;invalid_case_reference&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;// Operator correlation only. Never trust this header for identity or authorization.&#10;result[&quot;clientCaseRef&quot;] = caseRef;&#10;var raw = (string)context.Variables[&quot;raw&quot;];&#10;// Public ASCII fixture: reject escape syntax before checking duplicate property names.&#10;// This intentionally rejects otherwise legal escaped strings outside this pilot.&#10;if (raw.Length &gt; 16384 || raw.Contains(&quot;\\&quot;)) { result[&quot;reason&quot;] = &quot;oversized_or_escaped_body&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;if (raw.Contains(&quot;//&quot;) || raw.Contains(&quot;/*&quot;) || System.Text.RegularExpressions.Regex.IsMatch(raw, @&quot;,\s*[}\]]&quot;)) { result[&quot;reason&quot;] = &quot;nonstandard_json&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;var keys = System.Text.RegularExpressions.Regex.Matches(raw, &quot;\&quot;([^\&quot;]*)\&quot;\\s*:&quot;);&#10;var seen = new System.Collections.Generic.List&lt;string&gt;();&#10;foreach (System.Text.RegularExpressions.Match key in keys) { if (seen.Contains(key.Groups[1].Value)) { result[&quot;reason&quot;] = &quot;duplicate_field&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); } seen.Add(key.Groups[1].Value); }&#10;try {&#10;var obj = JObject.Parse(raw);&#10;if ((string)obj[&quot;jsonrpc&quot;] != &quot;2.0&quot; || obj.Properties().Any(x =&gt; !(new [] { &quot;jsonrpc&quot;, &quot;id&quot;, &quot;method&quot;, &quot;params&quot; }).Contains(x.Name))) { return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;var method = (string)obj[&quot;method&quot;]; result[&quot;method&quot;] = (new [] { &quot;initialize&quot;, &quot;notifications/initialized&quot;, &quot;tools/list&quot;, &quot;tools/call&quot;, &quot;ping&quot; }).Contains(method) ? method : &quot;unsupported&quot;;&#10;if (method == &quot;notifications/initialized&quot;) {&#10; if (obj[&quot;id&quot;] != null || (obj[&quot;params&quot;] != null &amp;&amp; (obj[&quot;params&quot;].Type != JTokenType.Object || ((JObject)obj[&quot;params&quot;]).Count != 0))) { return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;} else {&#10; if (obj[&quot;id&quot;] == null || (obj[&quot;id&quot;].Type != JTokenType.Integer &amp;&amp; obj[&quot;id&quot;].Type != JTokenType.String)) { return result.ToString(Newtonsoft.Json.Formatting.None); }&#10; if (method == &quot;initialize&quot;) {&#10;  var a = obj[&quot;params&quot;] as JObject;&#10;  if (a == null || (a[&quot;protocolVersion&quot;] == null || a[&quot;protocolVersion&quot;].Type != JTokenType.String) || a[&quot;clientInfo&quot;] == null || a[&quot;capabilities&quot;] == null || a.Properties().Any(x =&gt; !(new [] { &quot;protocolVersion&quot;, &quot;capabilities&quot;, &quot;clientInfo&quot; }).Contains(x.Name))) { result[&quot;reason&quot;] = &quot;invalid_initialize&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10; } else if (method == &quot;tools/list&quot; || method == &quot;ping&quot;) {&#10;  if (obj[&quot;params&quot;] != null &amp;&amp; (obj[&quot;params&quot;].Type != JTokenType.Object || ((JObject)obj[&quot;params&quot;]).Count != 0)) { return result.ToString(Newtonsoft.Json.Formatting.None); }&#10; } else if (method == &quot;tools/call&quot;) {&#10;  var a = obj[&quot;params&quot;] as JObject;&#10;  if (a == null || a.Count != 2 || a[&quot;name&quot;] == null || a[&quot;arguments&quot;] == null) { return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;  var tool = (string)a[&quot;name&quot;]; result[&quot;tool&quot;] = (new [] { &quot;hf_repo_info&quot;, &quot;hf_models_search&quot; }).Contains(tool) ? tool : &quot;unapproved&quot;;&#10;  var args = a[&quot;arguments&quot;] as JObject;&#10;  if (args == null) { return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;  if (tool == &quot;hf_repo_info&quot;) {&#10;   result[&quot;action&quot;] = &quot;repo.overview&quot;; result[&quot;fixture&quot;] = &quot;public-gpt2&quot;;&#10;   var expected = JObject.Parse(&quot;{\&quot;repos\&quot;:[\&quot;openai-community/gpt2\&quot;],\&quot;kind\&quot;:\&quot;model\&quot;,\&quot;fields\&quot;:[\&quot;license\&quot;,\&quot;downloads\&quot;,\&quot;pipelineTag\&quot;]}&quot;);&#10;   if (!JToken.DeepEquals(args, expected)) { result[&quot;reason&quot;] = &quot;invalid_arguments&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;   result[&quot;requiredRole&quot;] = &quot;Mcp.Reader|Mcp.Analyst&quot;;&#10;  } else if (tool == &quot;hf_models_search&quot;) {&#10;   result[&quot;action&quot;] = &quot;repo.search&quot;; result[&quot;fixture&quot;] = &quot;search-public-model&quot;;&#10;   if (args.Count != 2 || (string)args[&quot;query&quot;] != &quot;gpt2&quot; || args[&quot;limit&quot;] == null || args[&quot;limit&quot;].Type != JTokenType.Integer || (int)args[&quot;limit&quot;] &lt; 1 || (int)args[&quot;limit&quot;] &gt; 2) { result[&quot;reason&quot;] = &quot;invalid_arguments&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;   result[&quot;requiredRole&quot;] = &quot;Mcp.Analyst&quot;;&#10;   if (role[0] != &quot;Mcp.Analyst&quot;) { result[&quot;reason&quot;] = &quot;missing_analyst&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;  } else { result[&quot;reason&quot;] = &quot;unapproved_tool&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10; } else { result[&quot;reason&quot;] = &quot;unsupported_method&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;}&#10;result[&quot;matchedRole&quot;] = role[0]; result[&quot;decision&quot;] = &quot;allow&quot;; result[&quot;reason&quot;] = &quot;allowed&quot;; result[&quot;branch&quot;] = &quot;allow_pre_forward&quot;;&#10;return result.ToString(Newtonsoft.Json.Formatting.None);&#10;} catch { result[&quot;reason&quot;] = &quot;malformed&quot;; return result.ToString(Newtonsoft.Json.Formatting.None); }&#10;}" />
-    <set-variable name="sessionOwner" value="@{ var e=JObject.Parse((string)context.Variables[&quot;decisionJson&quot;]); return (string)e[&quot;tid&quot;] + &quot;|&quot; + (string)e[&quot;userOid&quot;]; }" />
-    <choose>
-      <when condition="@(context.Request.Headers.ContainsKey(&quot;Mcp-Session-Id&quot;) &amp;&amp; (string)JObject.Parse((string)context.Variables[&quot;decisionJson&quot;])[&quot;decision&quot;] == &quot;allow&quot;)">
-        <cache-lookup-value key="@(&quot;mcp-session:&quot; + context.Request.Headers.GetValueOrDefault(&quot;Mcp-Session-Id&quot;, &quot;&quot;))" variable-name="storedOwner" />
-        <choose>
-          <when condition="@(!context.Variables.ContainsKey(&quot;storedOwner&quot;) || (string)context.Variables[&quot;storedOwner&quot;] != (string)context.Variables[&quot;sessionOwner&quot;])">
-            <set-variable name="decisionJson" value="@{ var e = JObject.Parse((string)context.Variables[&quot;decisionJson&quot;]); e[&quot;decision&quot;]=&quot;deny&quot;; e[&quot;reason&quot;]=&quot;session_mismatch&quot;; e[&quot;branch&quot;]=&quot;deny_pre_forward&quot;; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
-          </when>
-        </choose>
-      </when>
-    </choose>
-    <choose>
-      <when condition="@((string)JObject.Parse((string)context.Variables[&quot;decisionJson&quot;])[&quot;decision&quot;] == &quot;allow&quot; &amp;&amp; (string)JObject.Parse((string)context.Variables[&quot;decisionJson&quot;])[&quot;method&quot;] != &quot;initialize&quot; &amp;&amp; !context.Request.Headers.ContainsKey(&quot;Mcp-Session-Id&quot;))">
-        <set-variable name="decisionJson" value="@{ var e = JObject.Parse((string)context.Variables[&quot;decisionJson&quot;]); e[&quot;decision&quot;]=&quot;deny&quot;; e[&quot;reason&quot;]=&quot;missing_session&quot;; e[&quot;branch&quot;]=&quot;deny_pre_forward&quot;; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
-      </when>
-    </choose>
-    <trace source="mcp-pilot" severity="information">
-      <message>mcp.decision</message>
-      <metadata name="audit" value="@((string)context.Variables[&quot;decisionJson&quot;])" />
-    </trace>
-    <choose>
-      <when condition="@((string)JObject.Parse((string)context.Variables[&quot;decisionJson&quot;])[&quot;decision&quot;] != &quot;allow&quot;)">
-        <return-response>
-          <set-status code="403" reason="Forbidden" />
-          <set-header name="Content-Type" exists-action="override">
-            <value>application/json</value>
-          </set-header>
-          <set-header name="x-mcp-request-id" exists-action="override">
-            <value>@(context.RequestId.ToString())</value>
-          </set-header>
-          <set-body>{"error":"mcp_policy_denied"}</set-body>
-        </return-response>
-      </when>
-    </choose>
-    <set-header name="Authorization" exists-action="delete" />
-    <set-header name="Cookie" exists-action="delete" />
-    <set-header name="x-mcp-case-ref" exists-action="delete" />
-    <set-backend-service base-url="https://huggingface.co" />
-    <rewrite-uri template="/mcp" copy-unmatched-params="false" />
-    <set-query-parameter name="bouquet" exists-action="override">
-      <value>ptc</value>
-    </set-query-parameter>
-  </inbound>
-  <backend>
-    <forward-request buffer-response="false" timeout="60" />
-  </backend>
-  <outbound>
-    <set-header name="x-mcp-request-id" exists-action="override">
-      <value>@(context.RequestId.ToString())</value>
-    </set-header>
-    <choose>
-      <when condition="@(context.Response.Headers.ContainsKey(&quot;Mcp-Session-Id&quot;) &amp;&amp; context.Variables.ContainsKey(&quot;sessionOwner&quot;))">
-        <cache-store-value key="@(&quot;mcp-session:&quot; + context.Response.Headers.GetValueOrDefault(&quot;Mcp-Session-Id&quot;, &quot;&quot;))" value="@((string)context.Variables[&quot;sessionOwner&quot;])" duration="600" />
-      </when>
-    </choose>
-    <trace source="mcp-pilot" severity="information">
-      <message>mcp.transport</message>
-      <metadata name="audit" value="@{ var e = JObject.Parse((string)context.Variables[&quot;decisionJson&quot;]); e[&quot;stage&quot;]=&quot;transport&quot;; e[&quot;transportStatus&quot;]=context.Response.StatusCode; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
-    </trace>
-  </outbound>
-  <on-error>
-    <trace source="mcp-pilot" severity="information">
-      <message>mcp.error</message>
-      <metadata name="audit" value="@{ var e = context.Variables.ContainsKey(&quot;decisionJson&quot;) ? JObject.Parse((string)context.Variables[&quot;decisionJson&quot;]) : new JObject(); e[&quot;schema&quot;]=&quot;mcp.lab.v1&quot;; e[&quot;stage&quot;]=&quot;error&quot;; e[&quot;runId&quot;]=&quot;${run_id}&quot;; e[&quot;serverKey&quot;]=&quot;hf-lab&quot;; e[&quot;requestId&quot;]=context.RequestId.ToString(); e[&quot;errorClass&quot;]=context.LastError.Source; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
-    </trace>
-    <return-response>
-      <set-status code="@(!context.Variables.ContainsKey(&quot;jwt&quot;) ? 401 : 502)" reason="@(!context.Variables.ContainsKey(&quot;jwt&quot;) ? &quot;Unauthorized&quot; : &quot;Gateway processing failed&quot;)" />
-      <set-header name="WWW-Authenticate" exists-action="override">
-        <value>Bearer resource_metadata="${gateway_url}/mcp-auth/.well-known/oauth-protected-resource"</value>
-      </set-header>
-      <set-header name="x-mcp-request-id" exists-action="override">
-        <value>@(context.RequestId.ToString())</value>
-      </set-header>
-      <set-header name="Content-Type" exists-action="override">
-        <value>application/json</value>
-      </set-header>
-      <set-body>{"error":"authentication_or_gateway_processing_failed"}</set-body>
-    </return-response>
-  </on-error>
+	<inbound>
+		<validate-azure-ad-token tenant-id="${tenant_id}" header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" output-token-variable-name="jwt">
+			<client-application-ids>
+				<application-id>${client_id}</application-id>
+			</client-application-ids>
+			<audiences>
+				<audience>${api_app_id}</audience>
+			</audiences>
+			<required-claims>
+				<claim name="scp" match="any" separator=" ">
+					<value>Mcp.Invoke</value>
+				</claim>
+			</required-claims>
+		</validate-azure-ad-token>
+		<set-variable name="raw" value="@(context.Request.Body.As&lt;string&gt;(preserveContent: true))" />
+		<set-variable name="decisionJson" value="@{
+var jwt = (Jwt)context.Variables["jwt"];
+var role = jwt.Claims.ContainsKey("roles") ? jwt.Claims["roles"] : new string[0];
+var oid = jwt.Claims.ContainsKey("oid") ? jwt.Claims["oid"][0] : "";
+var tid = jwt.Claims.ContainsKey("tid") ? jwt.Claims["tid"][0] : "";
+var client = jwt.Claims.ContainsKey("azp") ? jwt.Claims["azp"][0] : "";
+var result = new JObject();
+result["schema"] = "mcp.lab.v1"; result["stage"] = "decision";
+result["runId"] = "${run_id}"; result["gatewayResourceId"] = string.Join("/", new [] { "", "subscriptions", "${subscription_id}", "resourceGroups", "${resource_group_name}", "providers", "Microsoft.ApiManagement", "service", "${gateway_name}" });
+result["gatewaySub"] = "${subscription_id}"; result["requestId"] = context.RequestId.ToString();
+result["serverKey"] = "hf-lab"; result["tid"] = tid; result["userOid"] = oid;
+result["principalType"] = "user"; result["clientId"] = client; result["surface"] = "Codex";
+result["scope"] = "Mcp.Invoke"; result["roles"] = new JArray(role);
+result["policyVersion"] = "${policy_version}"; result["decision"] = "deny";
+result["reason"] = "invalid_request"; result["branch"] = "deny_pre_forward";
+result["method"] = "unknown"; result["tool"] = "unknown"; result["action"] = "unknown";
+if (oid == "" || tid != "${tenant_id}" || client != "${client_id}") { result["reason"] = "invalid_identity"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+if (role.Length != 1 || (role[0] != "Mcp.Reader" &amp;&amp; role[0] != "Mcp.Analyst")) { result["reason"] = "unknown_or_conflicting_roles"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+var allowedHeaders = new [] { "host", "authorization", "content-type", "content-length", "accept", "accept-encoding", "accept-language", "user-agent", "connection", "mcp-protocol-version", "mcp-session-id", "origin", "traceparent", "tracestate", "x-request-id", "x-mcp-case-ref" };
+foreach (var key in context.Request.Headers.Keys) { if (!allowedHeaders.Contains(key.ToLowerInvariant())) { result["reason"] = "unapproved_header"; return result.ToString(Newtonsoft.Json.Formatting.None); } }
+if (context.Request.Method != "POST") { result["reason"] = "unsupported_http_method"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+if (!context.Request.Headers.GetValueOrDefault("Content-Type", "").Split((char)59)[0].Trim().Equals("application/json", StringComparison.OrdinalIgnoreCase)) { result["reason"] = "invalid_content_type"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+var caseRef = context.Request.Headers.GetValueOrDefault("x-mcp-case-ref", "");
+if (caseRef != "" &amp;&amp; !System.Text.RegularExpressions.Regex.IsMatch(caseRef, "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")) { result["reason"] = "invalid_case_reference"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+result["clientCaseRef"] = caseRef;
+var raw = (string)context.Variables["raw"];
+if (raw.Length &gt; 16384 || raw.Contains("\\")) { result["reason"] = "oversized_or_escaped_body"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+if (raw.Contains("//") || raw.Contains("/*") || System.Text.RegularExpressions.Regex.IsMatch(raw, @",\s*[}\]]")) { result["reason"] = "nonstandard_json"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+var keys = System.Text.RegularExpressions.Regex.Matches(raw, "\"([^\"]*)\"\\s*:");
+var seen = new System.Collections.Generic.List&lt;string&gt;();
+foreach (System.Text.RegularExpressions.Match key in keys) { if (seen.Contains(key.Groups[1].Value)) { result["reason"] = "duplicate_field"; return result.ToString(Newtonsoft.Json.Formatting.None); } seen.Add(key.Groups[1].Value); }
+try {
+var obj = JObject.Parse(raw);
+if ((string)obj["jsonrpc"] != "2.0" || obj.Properties().Any(x =&gt; !(new [] { "jsonrpc", "id", "method", "params" }).Contains(x.Name))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+var method = (string)obj["method"]; result["method"] = (new [] { "initialize", "notifications/initialized", "tools/list", "tools/call", "ping" }).Contains(method) ? method : "unsupported";
+if (method == "notifications/initialized") {
+ if (obj["id"] != null || (obj["params"] != null &amp;&amp; (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+} else {
+ if (obj["id"] == null || (obj["id"].Type != JTokenType.Integer &amp;&amp; obj["id"].Type != JTokenType.String)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+ if (method == "initialize") {
+  var a = obj["params"] as JObject;
+  if (a == null || (a["protocolVersion"] == null || a["protocolVersion"].Type != JTokenType.String) || a["clientInfo"] == null || a["capabilities"] == null || a.Properties().Any(x =&gt; !(new [] { "protocolVersion", "capabilities", "clientInfo" }).Contains(x.Name))) { result["reason"] = "invalid_initialize"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+ } else if (method == "tools/list" || method == "ping") {
+  if (obj["params"] != null &amp;&amp; (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+ } else if (method == "tools/call") {
+  var a = obj["params"] as JObject;
+  if (a == null || a.Count != 2 || a["name"] == null || a["arguments"] == null) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+  var tool = (string)a["name"]; result["tool"] = (new [] { "hf_repo_info", "hf_models_search" }).Contains(tool) ? tool : "unapproved";
+  var args = a["arguments"] as JObject;
+  if (args == null) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+  if (tool == "hf_repo_info") {
+   result["action"] = "repo.overview"; result["fixture"] = "public-gpt2";
+   var expected = JObject.Parse("{\"repos\":[\"openai-community/gpt2\"],\"kind\":\"model\",\"fields\":[\"license\",\"downloads\",\"pipelineTag\"]}");
+   if (!JToken.DeepEquals(args, expected)) { result["reason"] = "invalid_arguments"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+   result["requiredRole"] = "Mcp.Reader|Mcp.Analyst";
+  } else if (tool == "hf_models_search") {
+   result["action"] = "repo.search"; result["fixture"] = "search-public-model";
+   if (args.Count != 2 || (string)args["query"] != "gpt2" || args["limit"] == null || args["limit"].Type != JTokenType.Integer || (int)args["limit"] &lt; 1 || (int)args["limit"] &gt; 2) { result["reason"] = "invalid_arguments"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+   result["requiredRole"] = "Mcp.Analyst";
+   if (role[0] != "Mcp.Analyst") { result["reason"] = "missing_analyst"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+  } else { result["reason"] = "unapproved_tool"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+ } else { result["reason"] = "unsupported_method"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+}
+result["matchedRole"] = role[0]; result["decision"] = "allow"; result["reason"] = "allowed"; result["branch"] = "allow_pre_forward";
+return result.ToString(Newtonsoft.Json.Formatting.None);
+} catch { result["reason"] = "malformed"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+}" />
+		<set-variable name="sessionOwner" value="@{ var e=JObject.Parse((string)context.Variables["decisionJson"]); return (string)e["tid"] + "|" + (string)e["userOid"]; }" />
+		<choose>
+			<when condition="@(context.Request.Headers.ContainsKey("Mcp-Session-Id") &amp;&amp; (string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] == "allow")">
+				<cache-lookup-value key="@("mcp-session:" + context.Request.Headers.GetValueOrDefault("Mcp-Session-Id", ""))" variable-name="storedOwner" />
+				<choose>
+					<when condition="@(!context.Variables.ContainsKey("storedOwner") || (string)context.Variables["storedOwner"] != (string)context.Variables["sessionOwner"])">
+						<set-variable name="decisionJson" value="@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="session_mismatch"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
+					</when>
+				</choose>
+			</when>
+		</choose>
+		<choose>
+			<when condition="@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] == "allow" &amp;&amp; (string)JObject.Parse((string)context.Variables["decisionJson"])["method"] != "initialize" &amp;&amp; !context.Request.Headers.ContainsKey("Mcp-Session-Id"))">
+				<set-variable name="decisionJson" value="@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="missing_session"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
+			</when>
+		</choose>
+		<trace source="mcp-pilot" severity="information">
+			<message>mcp.decision</message>
+			<metadata name="audit" value="@((string)context.Variables["decisionJson"])" />
+		</trace>
+		<choose>
+			<when condition="@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] != "allow")">
+				<return-response>
+					<set-status code="403" reason="Forbidden" />
+					<set-header name="Content-Type" exists-action="override">
+						<value>application/json</value>
+					</set-header>
+					<set-header name="x-mcp-request-id" exists-action="override">
+						<value>@(context.RequestId.ToString())</value>
+					</set-header>
+					<set-body>{"error":"mcp_policy_denied"}</set-body>
+				</return-response>
+			</when>
+		</choose>
+		<set-header name="Authorization" exists-action="delete" />
+		<set-header name="Cookie" exists-action="delete" />
+		<set-header name="x-mcp-case-ref" exists-action="delete" />
+		<set-backend-service base-url="https://huggingface.co" />
+		<rewrite-uri template="/mcp" copy-unmatched-params="false" />
+		<set-query-parameter name="bouquet" exists-action="override">
+			<value>ptc</value>
+		</set-query-parameter>
+	</inbound>
+	<backend>
+		<forward-request buffer-response="false" timeout="60" />
+	</backend>
+	<outbound>
+		<set-header name="x-mcp-request-id" exists-action="override">
+			<value>@(context.RequestId.ToString())</value>
+		</set-header>
+		<choose>
+			<when condition="@(context.Response.Headers.ContainsKey("Mcp-Session-Id") &amp;&amp; context.Variables.ContainsKey("sessionOwner"))">
+				<cache-store-value key="@("mcp-session:" + context.Response.Headers.GetValueOrDefault("Mcp-Session-Id", ""))" value="@((string)context.Variables["sessionOwner"])" duration="600" />
+			</when>
+		</choose>
+		<trace source="mcp-pilot" severity="information">
+			<message>mcp.transport</message>
+			<metadata name="audit" value="@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["stage"]="transport"; e["transportStatus"]=context.Response.StatusCode; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
+		</trace>
+	</outbound>
+	<on-error>
+		<trace source="mcp-pilot" severity="information">
+			<message>mcp.error</message>
+			<metadata name="audit" value="@{ var e = context.Variables.ContainsKey("decisionJson") ? JObject.Parse((string)context.Variables["decisionJson"]) : new JObject(); e["schema"]="mcp.lab.v1"; e["stage"]="error"; e["runId"]="${run_id}"; e["serverKey"]="hf-lab"; e["requestId"]=context.RequestId.ToString(); e["errorClass"]=context.LastError.Source; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
+		</trace>
+		<return-response>
+			<set-status code="@(!context.Variables.ContainsKey("jwt") ? 401 : 502)" reason="@(!context.Variables.ContainsKey("jwt") ? "Unauthorized" : "Gateway processing failed")" />
+			<set-header name="WWW-Authenticate" exists-action="override">
+				<value>Bearer resource_metadata="${gateway_url}/mcp-auth/.well-known/oauth-protected-resource"</value>
+			</set-header>
+			<set-header name="x-mcp-request-id" exists-action="override">
+				<value>@(context.RequestId.ToString())</value>
+			</set-header>
+			<set-header name="Content-Type" exists-action="override">
+				<value>application/json</value>
+			</set-header>
+			<set-body>{"error":"authentication_or_gateway_processing_failed"}</set-body>
+		</return-response>
+	</on-error>
 </policies>

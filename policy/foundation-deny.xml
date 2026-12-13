@@ -6,7 +6,7 @@
       <set-body>{"error":"pilot_not_enabled"}</set-body>
     </return-response>
   </inbound>
-  <backend><base /></backend>
-  <outbound><base /></outbound>
-  <on-error><base /></on-error>
+  <backend />
+  <outbound />
+  <on-error />
 </policies>

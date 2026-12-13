@@ -1,43 +1,49 @@
-# Execution status - partial, no live business proof
+# Execution status - partial live deployment, no business proof yet
 
-The owner changed the lab account from Archytum to the personal Azure account.
-Portal and CLI identity match. The selected subscription is Enabled; subscription
-Owner and tenant Global Administrator access were read back. No existing project
-resource was adopted or changed. Archytum is no longer the deployment target.
-Corporate replay remains separate.
+The owner changed the lab target to an existing personal Azure subscription.
+Portal/CLI identity, Enabled subscription, Owner access and tenant administration
+were verified. Only a new disposable lab resource group has been used.
 
-A reviewed six-addition foundation saved plan is being applied in a new disposable
-resource group. The workspace and Application Insights have been created. One
-APIM Developer unit is Activating. No tier increase has been requested. Approximate
-East US retail gateway cost: $0.0658/hour plus telemetry. The owner authorized the
-lowest supporting tiers and deletion after evidence export.
+Deployed: one APIM Developer unit, workspace-based Application Insights, a
+pay-as-you-go Log Analytics workspace, APIM logger, terminal global deny guard,
+native remote MCP API, protected-resource metadata API, JWT/action/session policy,
+API diagnostics and GatewayLogs export. Both Terraform roots returned zero drift.
+Native policy was first accepted through ARM, then reconciled into its own
+Terraform state; a subsequent Terraform update/read-back verified repeatability.
 
-Two disposable member users, a resource API and a public desktop client have been
-created. Direct Reader and Analyst assignments to distinct users were read back.
-Delegated consent is scoped to those two principals and the pilot API, not the
-whole tenant. Raw credentials and IDs remain in an ignored private run mapping.
-Actual Codex OAuth and fresh-token checks are still pending.
+Actual deployment corrections are preserved privately: global policies cannot
+use base elements; this live preview requires an endpoints object keyed by
+message rather than the array in the documentation; rawxml C# quote and line
+ending serialization must match the service. Code reflects the working shapes.
 
-Hugging Face legacy anonymous discovery advertised hf_whoami, hub_repo_details
-and hf_fs; hub_repo_search is absent. The current public PTC profile advertises
-hf_repo_info and hf_models_search. The owner explicitly approved these equivalent
-tools for the same GPT-2 overview and search limit of two. Schemas are pinned in
-fixtures/hf-schema-ptc.json. No arbitrary execution or write tool is approved.
+Live N01 check: missing credential returned HTTP 401 with the expected OAuth
+metadata challenge and a gateway-generated request ID. Metadata resolves to the
+correct resource. This proves that authentication failure path, not per-user
+roles, successful forwarding or the four Codex business cases. Telemetry receipt
+and schema mapping still require independent query evidence.
 
-Implemented: closed foundation Terraform; separate native MCP route Terraform;
-candidate JWT/action/header/session policy; metadata API; diagnostics design;
-identity setup with partial-run mapping; target preflight; ten offline unittest
-groups; KQL templates; nine-page partial PDF and source archive exporter. Both
-Terraform roots validate locally. The native policy has not yet compiled in Azure.
-The Python tests are an offline contract, not tests of the deployed APIM policy.
+Two distinct disposable member users have direct Reader/Analyst assignments;
+read-back confirms zero assigned licenses. Principal-specific delegated consent
+is restricted to the pilot API/client. Actual Codex sign-ins and fresh-token OIDs
+are still pending. Private credentials/mappings remain outside Git.
 
-M0/M1 discovery sufficient for this personal deployment; M2 local candidate built
-but Azure validation pending; M3 assignments verified but user OAuth pending;
-M4 foundation provisioning; M5 policy live validation pending; M6 four cases
-pending; M7-M9 pending; M10 progress packaging only. P1-P4 have not passed.
+The owner approved the current public Hugging Face PTC equivalents hf_repo_info
+and hf_models_search for GPT-2 and a search limit of two. Both direct vendor
+smoke checks passed, independently of Azure. Those are not C1/C4 passes.
 
-Next: poll the existing foundation apply; verify completion; apply the reviewed
-native route plan; fix any Azure compilation failure while keeping traffic closed;
-verify authentication and session isolation; execute actual Codex C1-C4; export
-independently queryable evidence; delete owned lab resources. Remove route state
-before foundation state. Preserve unrelated resources and owner recovery access.
+Local checks: 16 contract, structural, target and cleanup-guard tests; both roots
+validate; a clean-directory backend-free replay passed. Structural/model tests
+are not native policy runtime tests. The case runner replaces the MCP map only
+for its invocation, avoiding a legacy transport setting without editing global
+configuration, and records actual calls for subsequent gateway reconciliation.
+
+M0/M1 complete for this personal phase; M2 source built and native compilation
+verified; M3 assignments/callback verified but delegated user sessions pending;
+M4 resources deployed but evidence-feed verification pending; M5 runtime user and
+session checks pending; M6 C1-C4 pending; M7-M9 pending; M10 progress report and
+replay exist. P1-P4 have not passed. Cleanup remains pending after evidence export.
+
+Azure auto-created a lab notification group beside Insights. An optional Failure
+Anomalies alert-rule deployment failed because AlertsManagement was unregistered;
+that unused feature was not enabled. Include owned auto-created dependencies in
+cleanup and preserve unrelated subscription resources and the owner account.

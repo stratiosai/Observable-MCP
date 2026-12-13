@@ -1,9 +1,10 @@
 """Structural gates only; these do not compile or execute APIM C# expressions."""
 import pathlib,unittest,xml.etree.ElementTree as E
+from policy.xml_utils import normalize_apim_xml
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 class PolicyStructureTests(unittest.TestCase):
     def test_authentication_precedes_decision_and_forwarding(self):
-        p=E.parse(ROOT/'policy/mcp.xml.tftpl').getroot();i=p.find('inbound')
+        p=E.fromstring(normalize_apim_xml((ROOT/'policy/mcp.xml.tftpl').read_text()));i=p.find('inbound')
         self.assertEqual(i[0].tag,'validate-azure-ad-token')
         self.assertEqual([x.tag for x in i[0]],['client-application-ids','audiences','required-claims'])
         self.assertEqual(i[0].get('tenant-id'),'${tenant_id}')
@@ -16,7 +17,7 @@ class PolicyStructureTests(unittest.TestCase):
         self.assertEqual(strip.get('exists-action'),'delete')
         self.assertEqual(p.find('backend/forward-request').get('buffer-response'),'false')
     def test_only_approved_vendor_profile_and_no_response_buffering(self):
-        text=(ROOT/'policy/mcp.xml.tftpl').read_text();p=E.fromstring(text)
+        text=(ROOT/'policy/mcp.xml.tftpl').read_text();p=E.fromstring(normalize_apim_xml(text))
         self.assertNotIn('context.Response.Body',text)
         self.assertEqual(p.find('inbound/set-backend-service').get('base-url'),'https://huggingface.co')
         self.assertEqual(p.find('inbound/rewrite-uri').get('copy-unmatched-params'),'false')

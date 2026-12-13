@@ -1,0 +1,3 @@
+# APIM rawxml has mixed line endings (CRLF markup, original C# expression LFs).
+# Preserve exact policy bytes and therefore its recorded digest across checkouts.
+policy/mcp.xml.tftpl -text
