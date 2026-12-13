@@ -1,0 +1,12 @@
+// TEMPLATE: verify live schema and substitute the tested campaign and tenant.
+AppTraces
+| where TimeGenerated >= ago(2h)
+| extend e=parse_json(tostring(Properties["audit"]))
+| where tostring(e.schema)=="mcp.lab.v1" and tostring(e.runId)=="<run-id>"
+| where tostring(e.tid)=="<lab-tenant>" and tostring(e.stage) in ("transport","error")
+| project TimeGenerated, Stage=tostring(e.stage), Gateway=tostring(e.gatewayResourceId),
+    Request=tostring(e.requestId), TransportStatus=toint(e.transportStatus),
+    ErrorClass=tostring(e.errorClass)
+| order by TimeGenerated asc
+// An outbound gateway response is not independent proof of vendor processing.
+// Reconcile AppDependencies / actual gateway logs and the client MCP result.

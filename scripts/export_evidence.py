@@ -7,7 +7,26 @@ from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet,ParagraphStyle
 from reportlab.lib.enums import TA_LEFT
-from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,PageBreak,Preformatted
+from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,PageBreak,Preformatted,Flowable
+
+class Architecture(Flowable):
+ def __init__(self):
+  super().__init__();self.width=500;self.height=146
+ def draw(self):
+  c=self.canv
+  def box(x,y,w,h,title,sub):
+   c.setFillColor(colors.HexColor('#e9f1f6'));c.setStrokeColor(colors.HexColor('#0b7a85'));c.roundRect(x,y,w,h,5,fill=1,stroke=1)
+   c.setFillColor(colors.HexColor('#163857'));c.setFont('Helvetica-Bold',9);c.drawCentredString(x+w/2,y+h-16,title)
+   c.setFont('Helvetica',8);c.drawCentredString(x+w/2,y+12,sub)
+  def arrow(x1,y1,x2,y2):
+   c.setStrokeColor(colors.HexColor('#0b7a85'));c.line(x1,y1,x2,y2)
+   if x2>x1:c.line(x2,y2,x2-5,y2+3);c.line(x2,y2,x2-5,y2-3)
+   else:c.line(x2,y2,x2-3,y2+5);c.line(x2,y2,x2+3,y2+5)
+  box(0,86,140,46,'User + Codex','Separate delegated sessions')
+  box(180,86,140,46,'APIM Developer','Validate / allow / deny')
+  box(360,86,140,46,'Public vendor MCP','Fixed GPT-2 operations')
+  box(180,8,140,46,'Insights + Logs','Independent decision records')
+  arrow(140,109,180,109);arrow(320,109,360,109);arrow(250,86,250,54)
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def main():
@@ -38,7 +57,7 @@ def main():
  table([['Control','Current evidence'],['Subscription',status['subscription']],['Azure foundation',status['foundation']],['Two delegated identities',status['identity']],['Offline checks',status['tests']],['Live business proof','C1-C4 not executed; zero accepted cases'],['Cost direction','Lowest supported tiers; no new licenses; delete lab after evidence export']],[170,330])
  para('What this must eventually prove','Heading2');para('Security can reconstruct who requested an approved tool, which client and gateway handled it, which role allowed or denied it, whether it reached the vendor, and what result the client received. A shared service account cannot prove the person.')
  para('Evidence key: LIVE means observed in the named environment. SIMULATED means a local fixture. DOCUMENTED means vendor documentation only. PENDING means no adequate evidence yet.')
- page();head(1,'Understand the four sides')
+ page();head(1,'Understand the four sides');story.append(Architecture());story.append(Spacer(1,10))
  table([['Side','Owns','Proof to retain'],['Person and client','Two separate Entra sessions; Codex configuration and tool invocation','Different user OIDs, client registration, actual tool calls and UTC'],['Entra directory','API scope Mcp.Invoke and Reader/Analyst app roles','Dated direct grants, validated delegated token claims'],['Azure gateway','JWT validation, strict action checks, deny before forwarding','Deployed policy digest, gateway request ID and decision trace'],['Observability and vendor','Workspace evidence and independent tool result','Linked trace + transport + client result; vendor user unknown for public calls']],[105,195,200])
  para('Person -> Codex -> Entra-authorized APIM -> public Hugging Face MCP. APIM -> Application Insights -> Log Analytics. Sentinel is a later detection consumer, not a proxy in the call path.','Heading2')
  para('Coverage boundary: APIM sees only traffic routed through it. Direct vendor URLs, local stdio tools and other connectors need separate controls. A client ID identifies a registration, not a cryptographically verified desktop program or agent run.')
@@ -97,6 +116,11 @@ def main():
  para('References','Heading2')
  for url in ['https://learn.microsoft.com/en-us/azure/api-management/expose-existing-mcp-server','https://learn.microsoft.com/en-us/azure/api-management/monitor-mcp-servers','https://github.com/huggingface/hf-mcp-server','https://learn.chatgpt.com/docs/config-file/config-reference','https://prices.azure.com/api/retail/prices']:
   story.append(Paragraph('<link href="'+url+'" color="#0b7a85">'+escape(url)+'</link>',styles['SmallText']))
+ page();head(9,'Evidence index for this partial run')
+ table([['Step','Observed evidence','Boundary'],['M00-S03','Portal/CLI match; subscription and role read-back','Personal tenant only'],['M02-S01','tests/; both roots validate; clean-replay.json','Offline/structural checks, not Azure policy execution'],['M03-S01','identity-verification.json: both roles, distinct users, assignment required','Live directory read-back; user OAuth pending'],['M04-S01','foundation-plan digest; foundation-apply.txt and live provisioning state','Six additions; completion not yet claimed'],['M05-S01','hf-schema-ptc.json; vendor-smoke.json V1/V2','Direct vendor overview=1; search=2; not through gateway'],['M10-S01','Rendered PDF; replay.zip integrity and clean-directory replay','Partial handoff only; no P1 acceptance']],[80,260,160])
+ para('Private run evidence is retained under runs/<run-id>/evidence/. steps.csv compilation timestamps are explicitly labeled; original service logs preserve original action times. No gateway business request ID exists yet because C1-C4 have not run.')
+ para('The source ZIP contains templates, scripts, tests, pinned schemas, a sanitized plan and SOURCE_MANIFEST.csv. It excludes private run data, tokens, passwords, real variable files, Terraform state and saved binary plans. SHA256SUMS covers the final local PDF and ZIP.')
+ para('Open acceptance items: Azure policy compilation; actual delegated Codex sign-ins; session and negative checks; four case reconciliation; independent reviewer verdict; final teardown and cost read-back. Later corporate, five-client, Sentinel and vendor-ACL claims require their own evidence.')
  def footer(canvas,doc):
   canvas.setStrokeColor(colors.HexColor('#d3dfe8'));canvas.line(40,40,572,40);canvas.setFont('Helvetica',8);canvas.setFillColor(colors.HexColor('#4e6478'));canvas.drawString(40,27,'Observable MCP | '+title);canvas.drawRightString(572,27,str(doc.page))
  pdf=out/'pdf/evidence-report.pdf';SimpleDocTemplate(str(pdf),pagesize=(612,792),rightMargin=50,leftMargin=50,topMargin=42,bottomMargin=52,title='Observable MCP - team build guide').build(story,onFirstPage=footer,onLaterPages=footer)
@@ -111,6 +135,8 @@ def main():
  with zipfile.ZipFile(out/'replay.zip','w',zipfile.ZIP_DEFLATED) as z:
   for f in files:z.write(f,f.relative_to(ROOT))
   manifest='path,sha256\n'+''.join(str(f.relative_to(ROOT))+','+hashlib.sha256(f.read_bytes()).hexdigest()+'\n' for f in files)
+  if (ROOT/'docs/plans.md').exists():
+   z.write(ROOT/'docs/plans.md','plans.md');manifest+='plans.md,'+hashlib.sha256((ROOT/'docs/plans.md').read_bytes()).hexdigest()+'\n'
   z.writestr('SOURCE_MANIFEST.csv',manifest)
  with (out/'SHA256SUMS').open('w') as f:
   for item in [pdf,out/'replay.zip']:f.write(hashlib.sha256(item.read_bytes()).hexdigest()+'  '+str(item.relative_to(out))+'\n')

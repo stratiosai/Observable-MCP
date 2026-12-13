@@ -1,0 +1,12 @@
+// Run before deduplication. Any returned row blocks an unambiguous case pass.
+AppTraces
+| where TimeGenerated >= ago(2h)
+| extend e=parse_json(tostring(Properties["audit"]))
+| where tostring(e.schema)=="mcp.lab.v1" and tostring(e.stage)=="decision"
+| where tostring(e.runId)=="<run-id>" and tostring(e.tid)=="<lab-tenant>"
+| extend Gateway=tostring(e.gatewayResourceId), Request=tostring(e.requestId)
+| summarize Decisions=make_set(tostring(e.decision)), Reasons=make_set(tostring(e.reason)),
+    Users=make_set(tostring(e.userOid)), Actions=make_set(tostring(e.action)), Rows=count()
+    by Gateway, Request
+| where array_length(Decisions)>1 or array_length(Reasons)>1
+    or array_length(Users)>1 or array_length(Actions)>1
