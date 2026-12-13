@@ -169,4 +169,5 @@ resource "azurerm_monitor_diagnostic_setting" "gateway" {
   log_analytics_workspace_id     = data.azurerm_log_analytics_workspace.pilot.id
   log_analytics_destination_type = "Dedicated"
   enabled_log { category = "GatewayLogs" }
+  enabled_log { category = "GatewayMCPLogs" }
 }

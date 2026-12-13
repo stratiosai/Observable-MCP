@@ -1,0 +1,20 @@
+// Set these values from the observed AppTraces audit record.
+let runId = "<pilot-run-id>";
+let actor = "<entra-user-object-id>";
+let client = "<oauth-client-application-id>";
+let deniedRequest = "<apim-request-id>";
+AppTraces
+| where Message == "mcp.decision"
+| extend Audit = parse_json(tostring(Properties.audit))
+| where tostring(Audit.runId) == runId
+| where tostring(Audit.method) == "tools/call"
+| where tostring(Audit.tool) == "hf_models_search"
+| where tostring(Audit.decision) == "deny" and tostring(Audit.reason) == "missing_analyst"
+| where tostring(Audit.userOid) == actor and tostring(Audit.clientId) == client
+| where tostring(Audit.requestId) == deniedRequest
+| project TimeGenerated,
+    AadTenantId = tostring(Audit.tid),
+    AadUserId = tostring(Audit.userOid),
+    CaseRef = tostring(Audit.clientCaseRef),
+    RequestId = tostring(Audit.requestId),
+    ToolName = tostring(Audit.tool)

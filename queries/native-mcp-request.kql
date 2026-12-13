@@ -1,0 +1,9 @@
+// Use the OperationId and ParentId returned by decision-request.kql.
+let operation = "<application-insights-operation-id>";
+let span = "<application-insights-parent-span>";
+AppRequests
+| where OperationId == operation and Id == span
+| project TimeGenerated, OperationId, Id, ResultCode, DurationMs,
+    ApiType = tostring(Properties["api.type"]),
+    McpMethod = tostring(Properties["gen_ai.operation.name"]),
+    McpTool = tostring(Properties["gen_ai.tool.name"])
