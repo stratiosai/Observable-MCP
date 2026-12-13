@@ -1,0 +1,38 @@
+# Foundry, Copilot Studio and Codex desktop pilot
+
+Use an isolated Azure subscription or dedicated pilot groups. The gateway accepts two fixed Hugging Face operations. A Reader can retrieve the public GPT-2 overview. An Analyst can also run the fixed GPT-2 search. Enable delegated user authentication independently in each client.
+
+## Deploy
+
+1. Complete the foundation and gateway deployment in the root README. The Foundry pilot used APIM Developer (one unit), workspace-based Application Insights, Log Analytics and workspace-scoped Sentinel. Dedicated gateway resource logs and Application Insights are separate data paths.
+2. Deploy the Foundry project with the inputs in `infra/envs/foundry`. Supply the project operator object ID, Foundry User role definition ID, model name, model version and an available region. The personal test used GPT-4.1-mini version 2025-04-14 on Global Standard. The observed resources were created with Azure CLI and ARM. The Terraform equivalent was syntax and provider validated.
+3. Give the resource API a v2 access-token audience, delegated `Mcp.Invoke` scope, and user app roles. Assign the intended caller exactly one business role. Create separate single-tenant client registrations. Grant each pilot user delegated consent only to their own pilot client and resource. Foundry and Studio use confidential Web clients with a Microsoft-generated callback. Desktop uses a public client with loopback redirect `http://localhost`.
+4. For Foundry, configure `infra/envs/route-a` with the Foundry client ID and `client_surface = "Foundry OAuth connection"`. Create a RemoteTool OAuth2 connection to the APIM MCP URL, configure the tenant v2 authorization and token endpoints, the API scope and offline_access, and register Microsoft's generated callback on the client. Create a tracked agent version with `python3 scripts/foundry_agent.py --help`. This generates a new case reference for each version.
+5. Add the Studio and desktop routes with the dedicated registration IDs. The helper uses the existing named HF backend. It starts a newly created route with a subscription-key requirement, installs the JWT and role policy, then enables delegated access without a subscription key.
+
+```sh
+python3 scripts/client_route.py studio --tenant "$PILOT_TENANT" \
+  --subscription "$PILOT_SUBSCRIPTION" --api-app-id "$PILOT_API_APP" \
+  --client-id "$STUDIO_CLIENT" --group "$GATEWAY_GROUP" \
+  --gateway "$GATEWAY_NAME" --run-id studio-pilot
+
+python3 scripts/client_route.py desktop --tenant "$PILOT_TENANT" \
+  --subscription "$PILOT_SUBSCRIPTION" --api-app-id "$PILOT_API_APP" \
+  --client-id "$DESKTOP_CLIENT" --group "$GATEWAY_GROUP" \
+  --gateway "$GATEWAY_NAME" --run-id desktop-pilot
+```
+
+6. In Studio select a Dataverse-backed trial environment. Assign maker and bot-author privileges to the test maker inside that environment. Save the agent and record its Dataverse bot ID and creator. Add a Model Context Protocol tool with manual OAuth, a server URL ending in /hf-studio/mcp, the Studio client ID, its short-lived credential, tenant-specific authorization and token endpoints, and the API scope. Use the redirect URI returned by Studio. Verify the connection owner in the test conversation.
+7. For desktop, install `msal>=1.31,<2` and `mcp-proxy==0.15.2` in a local Python virtual environment. The desktop bridge receives stdio from Codex and authenticates with interactive Entra PKCE. It passes a memory-only bearer to the protocol proxy for the /hf-codex/mcp route. Prepare a private JSON file with `tenant`, `api`, `client`, `actor` (GUIDs), `gateway`, `role`, and `login_hint`. Configure the project-scoped Codex MCP server to launch the virtual environment's Python with `scripts/desktop_pilot.py --configuration <absolute-file>`. Set the startup timeout to 200 seconds to allow human sign-in. Load the configuration in a new native session. Configuration and discovery are separate from an actual tool invocation.
+
+## Collect evidence
+
+Ask each client to use hf_repo_info for the license, downloads and pipeline tag on openai-community/gpt2. Then ask it to use hf_models_search for gpt2, limit two. Record the native client, UTC, signed user and OAuth client, tool, required role, decision, HTTP response and case reference. Run `queries/decision-request.kql` for each request ID. The operation ID alone may cover more than one HTTP request. Check the parent span.
+
+The personal Foundry run produced a 200 and a pre-forward 403. Its scheduled Sentinel rule produced an alert and incident with the denied request ID in custom details and the Entra user as an account entity. The Studio environment, saved agent and maker linkage were verified. Desktop project configuration was verified. At this checkpoint the two latter clients still require a correlated native call.
+
+Search Defender and Purview independently. Record an exact matching event or the observed portal/access limitation. Sentinel incident existence alone does not establish Defender advanced-hunting or Purview audit coverage. Verify licensing, onboarding and roles in the target tenant before attributing these capabilities to E5.
+
+[Studio audit requirements](https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-logging-copilot-studio) · [Agent security licensing](https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/transition-agent-security-to-agent-365) · [Foundry MCP authentication](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/mcp-authentication) · [Power Platform trial environments](https://learn.microsoft.com/en-us/power-platform/admin/trial-environments)
+
+The architecture illustration in `assets/mcp-permission-and-evidence.png` was generated with built-in ImageGen. The design calls for a white-background three-band architecture diagram showing the three clients, delegated Entra identity, APIM role decision, vendor hop and separate security/audit products. Solid Foundry and dashed Studio/desktop paths indicate measured status at this checkpoint.
