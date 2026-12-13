@@ -1,4 +1,5 @@
-// TEMPLATE: verify the live resource-specific table and actual request-ID mapping.
+// TEMPLATE: this table and CorrelationId mapping were verified in the personal lab.
+// Native initialize rows may have no backend response fields; do not claim forwarding from HTTP 200 alone.
 ApiManagementGatewayLogs
 | where TimeGenerated >= ago(2h)
 | where _ResourceId =~ "<apim-a-resource-id>"

@@ -20,8 +20,7 @@ Live N01 check: missing credential returned HTTP 401 with the expected OAuth
 metadata challenge and a gateway-generated request ID. Metadata resolves to the
 correct resource. This proves that authentication failure path, not per-user
 roles, successful forwarding or the four Codex business cases. AppTraces and AppRequests have been independently queried; the error trace
-request ID matches the live HTTP response. Gateway resource-log and allowed/denied
-business-call reconciliation remain pending.
+request ID matches the live HTTP response. Gateway resource logs are now independently observed and 12 Reader startup decisions join by gateway request ID. Allowed/denied business-call reconciliation remains pending. Native initialize rows show HTTP 200 with no backend response fields; this does not prove vendor forwarding.
 
 Two distinct disposable member users have direct Reader/Analyst assignments;
 read-back confirms zero assigned licenses. Principal-specific delegated consent
@@ -41,7 +40,7 @@ for its invocation, avoiding a legacy transport setting without editing global
 configuration, and records actual calls for subsequent gateway reconciliation.
 
 M0/M1 complete for this personal phase; M2 source built and native compilation
-verified; M3 assignments/callback verified but delegated user sessions pending;
+verified; M3 assignments/callback and Reader gateway identity verified; Analyst session pending;
 M4 resources and authentication-error trace/request feeds verified; M5 runtime user and
 session checks pending; M6 C1-C4 pending; M7-M9 pending; M10 progress report and
 replay exist. P1-P4 have not passed. Cleanup remains pending after evidence export.
