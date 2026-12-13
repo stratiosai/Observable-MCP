@@ -4,6 +4,9 @@ Start with the [tenant setup and evidence guide](tenant-setup-and-evidence.md) f
 
 ## Outcome and handoffs
 
+Hugging Face operates the upstream third-party MCP server. The company's APIM gateway publishes three authenticated routes to that service for Codex desktop, Foundry and Copilot Studio. Configure each client with its gateway URL. APIM checks the signed human identity and per-tool permission, forwards an allowed call to the Hugging Face PTC endpoint and records the outcome in the company workspace. Resolve a specific call with its gateway request ID and resolve its user with the issuing tenant and user object ID.
+
+
 Reproduce the Stratios proof in a Stryker-owned test boundary. A person uses a named tool through Foundry, Copilot Studio or the local Codex app. For each client the team should be able to follow one signed Reader from the interaction to an allowed repository lookup, a denied model search and the underlying security record. Stryker configuration and licensing require verification by its owners.
 
 **Accountability.** The Azure platform owner supplies resource identifiers. Identity engineering supplies the application and user mappings. Each client owner supplies its agent or session evidence. Security operations verifies the Azure joins independently. Compliance verifies any workload audit record. The person running the prompts needs only client access and a delegated MCP role.

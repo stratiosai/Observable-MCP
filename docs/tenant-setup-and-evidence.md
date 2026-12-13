@@ -1,5 +1,7 @@
 # Rebuild the MCP permission proof
 ## 1 • What the team is trying to prove
+Reproduce access to one third-party, Hugging Face-hosted MCP service through your APIM gateway. Register the Codex desktop bridge, Foundry agent and Copilot Studio agent as separate clients of that gateway. The client endpoints are /hf-codex/mcp, /hf-lab/mcp and /hf-studio/mcp respectively. On an allowed call, the shared backend hf-ptc forwards to https://huggingface.co/mcp?bouquet=ptc over HTTPS.
+
 An employee can ask an agent to inspect a known public model. Searching a catalog is a separate entitlement. If the employee asks for both, can a reviewer establish who asked, which tool the agent invoked, where permission was enforced, and what the user saw? This guide recreates that test with a company's own accounts and infrastructure.
 
 Start with one work account assigned Reader. Ask for the repository metadata for openai-community/gpt2, then search for gpt2 with a limit of two. Expect a useful answer on the first request and a policy denial on the second. Keep the user's role unchanged between prompts. Run the pair separately from each client.
@@ -130,3 +132,16 @@ Restrict the returned rows to the caller, client and test window. A passing look
 
 ### Archive the decision
 Attach the roles and consent evidence, two gateway rows, native screenshots, alert detail, actual Purview outcome, relevant service plans and an OBS clip. Verify the signed caller independently in Entra. Mark each product view as matched, unmatched or unavailable and give its measurement time. A second user with Analyst can separately demonstrate a positive search. Never use the Reader's failure as evidence that an Analyst succeeded.
+
+## 10 • Sign off on the privilege and identity chain
+### Before the test • Separate who funds, builds and uses
+The Stratios billing operator temporarily held subscription Contributor and Power Platform Administrator. Both assignments were removed after linking. In a corporate sandbox, use the environment admin for their own plan, with a platform operator handling provider registration and scoped billing resource writes. The Studio maker needs authoring access. The test user needs agent access, their own connection, delegated Mcp.Invoke and one API app role. Mcp.Reader is a custom tool permission. Azure Reader grants management-plane visibility. Record these assignments separately.
+
+### After the test • Verify as an investigator
+Use read access scoped to the gateway workspace tables AppTraces, AppRequests and SecurityAlert, plus effective read access to the Sentinel incident and alert in Defender. Open the linked alert, compare its RequestId to the denied APIM request and resolve the alert account's tenant ID and user object ID in Entra. An authorized identity custodian can supply a dated directory mapping if the SOC reader lacks directory visibility. Retain the allow row too. Its user and client should match the denial while its request ID differs.
+
+### To claim Microsoft 365 coverage • Verify each added layer
+License Administrator checks the actual interacting user. Microsoft 365 E3 includes Audit Standard and E5 includes Audit Premium. The Exchange Audit Logs role can enable recording. Purview Audit Reader can search within assigned scope. Run in the target channel after ingestion and export a matching workload event with its actor and available thread or agent fields. Agent registry inventory can be reviewed as AI Reader. Check E7 or Agent 365 entitlement for the Risks column and Security tab. Preserve the returned governance evidence separately from the gateway proof. [Audit licensing](https://learn.microsoft.com/en-us/office365/servicedescriptions/microsoft-365-service-descriptions/microsoft-365-tenantlevel-services-licensing-guidance/microsoft-purview-service-description) · [Agent security details](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-details)
+
+### Acceptance • Name the highest level actually demonstrated
+Stratios verified the user, client, tool, decision, HTTP span and Sentinel alert displayed in Defender. Studio agent attribution also required client-side evidence. The pilot produced no matching Purview interaction in the recorded window and established no event-level Agent 365 or upstream vendor identity. Reproduce each additional claim with a corresponding export before reporting it to leadership.
