@@ -25,7 +25,7 @@ business-call reconciliation remain pending.
 
 Two distinct disposable member users have direct Reader/Analyst assignments;
 read-back confirms zero assigned licenses. Principal-specific delegated consent
-is restricted to the pilot API/client. Actual user sign-ins and fresh-token OIDs are still pending. Native Codex OAuth
+is restricted to the pilot API/client. The Reader delegated sign-in succeeded. Gateway traces independently show the expected Reader OID/role on allowed initialize requests. Analyst sign-in is pending. Both first Reader case attempts stopped before a business tool call: initialized notifications were denied as missing_session. Direct vendor initialization returns a session header; new gateway diagnostics record header presence and requested protocol, never the session identifier. Session transport interoperability is under investigation. No C1/C2 pass is claimed. Native Codex OAuth
 token exchange hit an Entra resource-indicator incompatibility; the direct PKCE
 helper uses the same public client and RAM-only bearer environment transport for
 actual Codex calls. Native OAuth interoperability stays explicitly blocked. Private credentials/mappings remain outside Git.

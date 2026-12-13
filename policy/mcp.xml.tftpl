@@ -29,6 +29,7 @@ result["principalType"] = "user"; result["clientId"] = client; result["surface"]
 result["scope"] = "Mcp.Invoke"; result["roles"] = new JArray(role);
 result["policyVersion"] = "${policy_version}"; result["decision"] = "deny";
 result["reason"] = "invalid_request"; result["branch"] = "deny_pre_forward";
+result["sessionHeaderPresent"] = context.Request.Headers.ContainsKey("Mcp-Session-Id");
 result["method"] = "unknown"; result["tool"] = "unknown"; result["action"] = "unknown";
 if (oid == "" || tid != "${tenant_id}" || client != "${client_id}") { result["reason"] = "invalid_identity"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 if (role.Length != 1 || (role[0] != "Mcp.Reader" &amp;&amp; role[0] != "Mcp.Analyst")) { result["reason"] = "unknown_or_conflicting_roles"; return result.ToString(Newtonsoft.Json.Formatting.None); }
@@ -55,6 +56,7 @@ if (method == "notifications/initialized") {
  if (obj["id"] == null || (obj["id"].Type != JTokenType.Integer &amp;&amp; obj["id"].Type != JTokenType.String)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
  if (method == "initialize") {
   var a = obj["params"] as JObject;
+  if (a != null) { var pv = (string)a["protocolVersion"]; result["requestedProtocol"] = System.Text.RegularExpressions.Regex.IsMatch(pv ?? "", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$") ? pv : "other"; }
   if (a == null || (a["protocolVersion"] == null || a["protocolVersion"].Type != JTokenType.String) || a["clientInfo"] == null || a["capabilities"] == null || a.Properties().Any(x =&gt; !(new [] { "protocolVersion", "capabilities", "clientInfo" }).Contains(x.Name))) { result["reason"] = "invalid_initialize"; return result.ToString(Newtonsoft.Json.Formatting.None); }
  } else if (method == "tools/list" || method == "ping") {
   if (obj["params"] != null &amp;&amp; (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
@@ -138,7 +140,7 @@ return result.ToString(Newtonsoft.Json.Formatting.None);
 		</choose>
 		<trace source="mcp-pilot" severity="information">
 			<message>mcp.transport</message>
-			<metadata name="audit" value="@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["stage"]="transport"; e["transportStatus"]=context.Response.StatusCode; return e.ToString(Newtonsoft.Json.Formatting.None); }" />
+			<metadata name="audit" value="@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["stage"]="transport"; e["transportStatus"]=context.Response.StatusCode; e["responseSessionHeaderPresent"]=context.Response.Headers.ContainsKey("Mcp-Session-Id"); return e.ToString(Newtonsoft.Json.Formatting.None); }" />
 		</trace>
 	</outbound>
 	<on-error>

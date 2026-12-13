@@ -27,6 +27,7 @@ result["principalType"] = "user"; result["clientId"] = client; result["surface"]
 result["scope"] = "Mcp.Invoke"; result["roles"] = new JArray(role);
 result["policyVersion"] = "${policy_version}"; result["decision"] = "deny";
 result["reason"] = "invalid_request"; result["branch"] = "deny_pre_forward";
+result["sessionHeaderPresent"] = context.Request.Headers.ContainsKey("Mcp-Session-Id");
 result["method"] = "unknown"; result["tool"] = "unknown"; result["action"] = "unknown";
 if (oid == "" || tid != "${tenant_id}" || client != "${client_id}") { result["reason"] = "invalid_identity"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 if (role.Length != 1 || (role[0] != "Mcp.Reader" && role[0] != "Mcp.Analyst")) { result["reason"] = "unknown_or_conflicting_roles"; return result.ToString(Newtonsoft.Json.Formatting.None); }
@@ -53,6 +54,7 @@ if (method == "notifications/initialized") {
  if (obj["id"] == null || (obj["id"].Type != JTokenType.Integer && obj["id"].Type != JTokenType.String)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
  if (method == "initialize") {
   var a = obj["params"] as JObject;
+  if (a != null) { var pv = (string)a["protocolVersion"]; result["requestedProtocol"] = System.Text.RegularExpressions.Regex.IsMatch(pv ?? "", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$") ? pv : "other"; }
   if (a == null || (a["protocolVersion"] == null || a["protocolVersion"].Type != JTokenType.String) || a["clientInfo"] == null || a["capabilities"] == null || a.Properties().Any(x => !(new [] { "protocolVersion", "capabilities", "clientInfo" }).Contains(x.Name))) { result["reason"] = "invalid_initialize"; return result.ToString(Newtonsoft.Json.Formatting.None); }
  } else if (method == "tools/list" || method == "ping") {
   if (obj["params"] != null && (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
@@ -98,7 +100,7 @@ b=node(p,'backend');node(b,'forward-request',{'buffer-response':'false','timeout
 o=node(p,'outbound');h=node(o,'set-header',{'name':'x-mcp-request-id','exists-action':'override'});node(h,'value',text='@(context.RequestId.ToString())')
 c=node(o,'choose');w=node(c,'when',{'condition':'@(context.Response.Headers.ContainsKey("Mcp-Session-Id") && context.Variables.ContainsKey("sessionOwner"))'})
 node(w,'cache-store-value',{'key':'@("mcp-session:" + context.Response.Headers.GetValueOrDefault("Mcp-Session-Id", ""))','value':'@((string)context.Variables["sessionOwner"])','duration':'600'})
-t=node(o,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.transport');node(t,'metadata',{'name':'audit','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["stage"]="transport"; e["transportStatus"]=context.Response.StatusCode; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
+t=node(o,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.transport');node(t,'metadata',{'name':'audit','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["stage"]="transport"; e["transportStatus"]=context.Response.StatusCode; e["responseSessionHeaderPresent"]=context.Response.Headers.ContainsKey("Mcp-Session-Id"); return e.ToString(Newtonsoft.Json.Formatting.None); }'})
 e=node(p,'on-error');t=node(e,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.error');node(t,'metadata',{'name':'audit','value':'@{ var e = context.Variables.ContainsKey("decisionJson") ? JObject.Parse((string)context.Variables["decisionJson"]) : new JObject(); e["schema"]="mcp.lab.v1"; e["stage"]="error"; e["runId"]="${run_id}"; e["serverKey"]="hf-lab"; e["requestId"]=context.RequestId.ToString(); e["errorClass"]=context.LastError.Source; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
 r=node(e,'return-response');node(r,'set-status',{'code':'@(!context.Variables.ContainsKey("jwt") ? 401 : 502)','reason':'@(!context.Variables.ContainsKey("jwt") ? "Unauthorized" : "Gateway processing failed")'});h=node(r,'set-header',{'name':'WWW-Authenticate','exists-action':'override'});node(h,'value',text='Bearer resource_metadata="${gateway_url}/mcp-auth/.well-known/oauth-protected-resource"');h=node(r,'set-header',{'name':'x-mcp-request-id','exists-action':'override'});node(h,'value',text='@(context.RequestId.ToString())');h=node(r,'set-header',{'name':'Content-Type','exists-action':'override'});node(h,'value',text='application/json');node(r,'set-body',text='{"error":"authentication_or_gateway_processing_failed"}')
 E.indent(p, space="\t")

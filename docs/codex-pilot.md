@@ -96,3 +96,5 @@ python3 scripts/pkce_codex.py --user reader \
 Open the privately generated authorization URL and let the owner complete the
 Reader sign-in/MFA. The helper then executes C1 and C2 once each. Repeat with
 Analyst for C3/C4. Preserve all failed attempts; no case is automatically accepted.
+
+For transport debugging, `pkce_codex.py --interactive` retains the token only in RAM until exit or expiry. An explicit `retry` records a fresh numbered case attempt; it never overwrites previous evidence. `exit` ends the helper. Business attempts still require independent reconciliation.

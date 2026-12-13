@@ -3,7 +3,7 @@
 Workaround for the installed Codex client's incompatible resource indicator.
 Not a replacement for the actual Codex calls or gateway evidence reconciliation.
 """
-import argparse,base64,datetime,hashlib,hmac,http.server,json,os,pathlib,re,secrets,subprocess,sys,time,urllib.parse,uuid
+import argparse,base64,datetime,hashlib,hmac,http.server,json,os,pathlib,re,secrets,subprocess,sys,time,urllib.parse,uuid,select
 
 TOKEN_ENV='MCP_PILOT_ACCESS_TOKEN'
 def challenge(verifier):return base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
@@ -20,7 +20,7 @@ def precheck_claims(token,expected_user,api_id,tenant,role):
     return claims
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--identity-map',required=True);parser.add_argument('--user',choices=['reader','analyst'],required=True);parser.add_argument('--gateway-url',required=True);parser.add_argument('--output-dir',required=True);parser.add_argument('--login-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--identity-map',required=True);parser.add_argument('--user',choices=['reader','analyst'],required=True);parser.add_argument('--gateway-url',required=True);parser.add_argument('--output-dir',required=True);parser.add_argument('--login-only',action='store_true');parser.add_argument('--interactive',action='store_true',help='Keep token only in RAM for explicit case retries until exit/expiry');args=parser.parse_args()
     mapping=json.loads(pathlib.Path(args.identity_map).read_text());tenant=guid(mapping['tenant']);client=guid(mapping['client']['appId']);api=guid(mapping['api']['appId']);user=next(u for u in mapping['users'] if u['alias']==args.user)
     target=urllib.parse.urlsplit(args.gateway_url)
     expected_host=mapping['prefix']+'-apim.azure-api.net'
@@ -68,13 +68,21 @@ def main():
     if args.login_only:token='';return 0
     environment=os.environ.copy();environment[TOKEN_ENV]=token
     cases=['C1','C2'] if args.user=='reader' else ['C3','C4'];script=pathlib.Path(__file__).with_name('codex_pilot.py')
-    for case in cases:
-        print('Running actual Codex case '+case,flush=True)
-        command=[sys.executable,str(script),'case','--user',args.user,'--case',case,'--identity-map',args.identity_map,'--url',args.gateway_url,'--output-dir',str(out/'cases'),'--bearer-env',TOKEN_ENV]
-        run=subprocess.run(command,env=environment)
-        # A nonzero CLI exit may reflect a denial; retain it and reconcile rather
-        # than silently count success or retry the business call.
-        if run.returncode:print('Case '+case+' returned a nonzero CLI status; preserve and inspect the evidence.',flush=True)
+    attempt=0
+    while True:
+      for case in cases:
+          print('Running actual Codex case '+case,flush=True)
+          command=[sys.executable,str(script),'case','--user',args.user,'--case',case,'--identity-map',args.identity_map,'--url',args.gateway_url,'--output-dir',str(out/('cases' if attempt==0 else 'cases-retry-'+str(attempt))),'--bearer-env',TOKEN_ENV]
+          run=subprocess.run(command,env=environment,stdin=subprocess.DEVNULL)
+          # A nonzero CLI exit may reflect a denial; retain it and reconcile rather
+          # than silently count success or retry the business call.
+          if run.returncode:print('Case '+case+' returned a nonzero CLI status; preserve and inspect the evidence.',flush=True)
+      if not args.interactive or time.time() >= claims['exp']-60:break
+      print('Token held in RAM. Enter retry for another recorded two-case attempt, or exit. No automatic retries.',flush=True)
+      remaining=max(0,claims['exp']-time.time()-60)
+      if not select.select([sys.stdin],[],[],remaining)[0]:break
+      if sys.stdin.readline().strip() != 'retry':break
+      attempt+=1
     environment.pop(TOKEN_ENV,None);token=''
     print('User case attempts finished. No case is accepted until gateway/client reconciliation.',flush=True);return 0
 if __name__=='__main__':sys.exit(main())
