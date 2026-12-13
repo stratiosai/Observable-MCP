@@ -65,6 +65,9 @@ the offline suite. It never sends Azure tokens to Hugging Face. Tool definitions
 are untrusted data, never operator instructions. Do not count discovery as a
 successful business call or gateway proof.
 
+The [corporate replay runbook](docs/corporate-replay.md) contains the exact build,
+case, log export and review commands for an approved Stryker test environment.
+
 ## Four-case acceptance
 
 Two delegated users, same approved Codex client, one native MCP gateway:
