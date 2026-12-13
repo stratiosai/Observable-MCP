@@ -17,8 +17,9 @@ Azure Retail Prices API, East US, USD, checked 13 December 2026:
   in the foundation. Azure-created managed dependencies must be inventoried.
 - Proposed first run: one gateway for at most 24 hours including provisioning,
   plus a small telemetry allowance. Final live price, availability, exact plan
-  and deletion deadline must be recorded before apply. No subscription currently
-  accessible: no plan, no apply, and no resource charges created by this run.
+  and deletion deadline must be recorded before apply. The owner subsequently selected an existing personal subscription. A six-addition
+  foundation plan is being applied. Treat created services as potentially billable
+  immediately; final charges are not yet known.
 
 Developer supports the documented remote MCP capability; Consumption is not in
 Microsoft's applicable-tier list. This is an evaluation tier without an SLA.

@@ -16,14 +16,14 @@ provider "azurerm" {
 variable "tenant_id" {
   type = string
   validation {
-    condition     = can(regex("^[0-9a-fA-F-]{36}$", var.tenant_id)) && var.tenant_id != "00000000-0000-0000-0000-000000000000"
+    condition     = can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.tenant_id)) && var.tenant_id != "00000000-0000-0000-0000-000000000000"
     error_message = "Set the actual approved tenant GUID; no default tenant is permitted."
   }
 }
 variable "subscription_id" {
   type = string
   validation {
-    condition     = can(regex("^[0-9a-fA-F-]{36}$", var.subscription_id)) && var.subscription_id != "00000000-0000-0000-0000-000000000000"
+    condition     = can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.subscription_id)) && var.subscription_id != "00000000-0000-0000-0000-000000000000"
     error_message = "Set the approved subscription GUID; tenant-only accounts are not subscriptions."
   }
 }

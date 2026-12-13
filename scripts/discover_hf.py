@@ -13,13 +13,13 @@ def call(message, session=None):
         if r.returncode: raise RuntimeError('MCP HTTP failure: '+body[:500])
         return (json.loads(body) if body else {}),sid
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(); parser.add_argument('--profile',choices=['default','openai','search','all'],default='openai'); args=parser.parse_args()
+    parser=argparse.ArgumentParser(); parser.add_argument('--profile',choices=['default','openai','search','all','ptc'],default='openai'); args=parser.parse_args()
     ENDPOINT='https://huggingface.co/mcp'+('' if args.profile=='default' else '?bouquet='+args.profile)
     init,sid=call({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-06-18','capabilities':{},'clientInfo':{'name':'archytum-schema-discovery','version':'0.1'}}})
     call({'jsonrpc':'2.0','method':'notifications/initialized'},sid)
     tools,sid=call({'jsonrpc':'2.0','id':2,'method':'tools/list'},sid)
-    selected=[t for t in tools.get('result',{}).get('tools',[]) if t['name'] in ['hub_repo_details','hub_repo_search']]
+    selected=[t for t in tools.get('result',{}).get('tools',[]) if t['name'] in ['hub_repo_details','hub_repo_search','hf_repo_search','hf_repo_details','hf_fs','hf_models_search','hf_repo_info']]
     print('Available:',[t['name'] for t in tools.get('result',{}).get('tools',[])])
-    snapshot={'endpoint':ENDPOINT,'protocolVersion':init['result']['protocolVersion'],'serverInfo':init['result']['serverInfo'],'tools':selected,'availableTools':[t['name'] for t in tools.get('result',{}).get('tools',[])],'searchAvailable':any(t['name']=='hub_repo_search' for t in selected)}
+    snapshot={'endpoint':ENDPOINT,'protocolVersion':init['result']['protocolVersion'],'serverInfo':init['result']['serverInfo'],'tools':selected,'availableTools':[t['name'] for t in tools.get('result',{}).get('tools',[])],'searchAvailable':any(t['name'] in ['hub_repo_search','hf_models_search'] for t in selected)}
     p=pathlib.Path('fixtures/hf-schema-'+args.profile+'.json'); p.write_text(json.dumps(snapshot,indent=2)+'\n')
     print(p,hashlib.sha256(p.read_bytes()).hexdigest()); print(json.dumps(selected,indent=2))

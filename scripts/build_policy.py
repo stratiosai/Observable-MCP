@@ -1,0 +1,103 @@
+"""Generate the reviewed APIM policy template. Contains no environment IDs."""
+from pathlib import Path
+import xml.etree.ElementTree as E
+p=E.Element('policies');i=E.SubElement(p,'inbound')
+def node(parent,tag,attrs=None,text=None):
+ n=E.SubElement(parent,tag,attrs or {});n.text=text;return n
+def ret(parent,status,reason,body):
+ r=node(parent,'return-response');node(r,'set-status',{'code':str(status),'reason':reason});h=node(r,'set-header',{'name':'Content-Type','exists-action':'override'});node(h,'value',text='application/json');h=node(r,'set-header',{'name':'x-mcp-request-id','exists-action':'override'});node(h,'value',text='@(context.RequestId.ToString())');node(r,'set-body',text=body)
+v=node(i,'validate-azure-ad-token',{'tenant-id':'${tenant_id}','header-name':'Authorization','failed-validation-httpcode':'401','failed-validation-error-message':'Unauthorized','output-token-variable-name':'jwt'})
+c=node(v,'client-application-ids');node(c,'application-id',text='${client_id}')
+a=node(v,'audiences');node(a,'audience',text='${api_app_id}')
+r=node(v,'required-claims');q=node(r,'claim',{'name':'scp','match':'any','separator':' '});node(q,'value',text='Mcp.Invoke')
+node(i,'set-variable',{'name':'raw','value':'@(context.Request.Body.As<string>(preserveContent: true))'})
+node(i,'set-variable',{'name':'decisionJson','value':'''@{
+var jwt = (Jwt)context.Variables["jwt"];
+var role = jwt.Claims.ContainsKey("roles") ? jwt.Claims["roles"] : new string[0];
+var oid = jwt.Claims.ContainsKey("oid") ? jwt.Claims["oid"][0] : "";
+var tid = jwt.Claims.ContainsKey("tid") ? jwt.Claims["tid"][0] : "";
+var client = jwt.Claims.ContainsKey("azp") ? jwt.Claims["azp"][0] : "";
+var result = new JObject();
+result["schema"] = "mcp.lab.v1"; result["stage"] = "decision";
+result["runId"] = "${run_id}"; result["gatewayResourceId"] = "${gateway_id}";
+result["gatewaySub"] = "${subscription_id}"; result["requestId"] = context.RequestId.ToString();
+result["serverKey"] = "hf-lab"; result["tid"] = tid; result["userOid"] = oid;
+result["principalType"] = "user"; result["clientId"] = client; result["surface"] = "Codex";
+result["scope"] = "Mcp.Invoke"; result["roles"] = new JArray(role);
+result["policyVersion"] = "ptc-p1-v1"; result["decision"] = "deny";
+result["reason"] = "invalid_request"; result["branch"] = "deny_pre_forward";
+result["method"] = "unknown"; result["tool"] = "unknown"; result["action"] = "unknown";
+if (oid == "" || tid != "${tenant_id}" || client != "${client_id}") { result["reason"] = "invalid_identity"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+if (role.Length != 1 || (role[0] != "Mcp.Reader" && role[0] != "Mcp.Analyst")) { result["reason"] = "unknown_or_conflicting_roles"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+var allowedHeaders = new [] { "host", "authorization", "content-type", "content-length", "accept", "accept-encoding", "accept-language", "user-agent", "connection", "mcp-protocol-version", "mcp-session-id", "origin", "traceparent", "tracestate", "x-request-id" };
+foreach (var key in context.Request.Headers.Keys) { if (!allowedHeaders.Contains(key.ToLowerInvariant())) { result["reason"] = "unapproved_header"; return result.ToString(Newtonsoft.Json.Formatting.None); } }
+if (context.Request.Method != "POST") { result["reason"] = "unsupported_http_method"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+if (!context.Request.Headers.GetValueOrDefault("Content-Type", "").Split(';')[0].Trim().Equals("application/json", StringComparison.OrdinalIgnoreCase)) { result["reason"] = "invalid_content_type"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+var raw = (string)context.Variables["raw"];
+// Public ASCII fixture: reject escape syntax before checking duplicate property names.
+// This intentionally rejects otherwise legal escaped strings outside this pilot.
+if (raw.Length > 16384 || raw.Contains("\\\\")) { result["reason"] = "oversized_or_escaped_body"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+if (raw.Contains("//") || raw.Contains("/*") || System.Text.RegularExpressions.Regex.IsMatch(raw, ",\\s*[}\\]]")) { result["reason"] = "nonstandard_json"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+var keys = System.Text.RegularExpressions.Regex.Matches(raw, "\\\"([^\\\"]*)\\\"\\\\s*:");
+var seen = new System.Collections.Generic.List<string>();
+foreach (System.Text.RegularExpressions.Match key in keys) { if (seen.Contains(key.Groups[1].Value)) { result["reason"] = "duplicate_field"; return result.ToString(Newtonsoft.Json.Formatting.None); } seen.Add(key.Groups[1].Value); }
+try {
+var obj = JObject.Parse(raw);
+if ((string)obj["jsonrpc"] != "2.0" || obj.Properties().Any(x => !(new [] { "jsonrpc", "id", "method", "params" }).Contains(x.Name))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+var method = (string)obj["method"]; result["method"] = (new [] { "initialize", "notifications/initialized", "tools/list", "tools/call", "ping" }).Contains(method) ? method : "unsupported";
+if (method == "notifications/initialized") {
+ if (obj["id"] != null || (obj["params"] != null && (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+} else {
+ if (obj["id"] == null || (obj["id"].Type != JTokenType.Integer && obj["id"].Type != JTokenType.String)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+ if (method == "initialize") {
+  var a = obj["params"] as JObject;
+  if (a == null || (a["protocolVersion"] == null || a["protocolVersion"].Type != JTokenType.String) || a["clientInfo"] == null || a["capabilities"] == null || a.Properties().Any(x => !(new [] { "protocolVersion", "capabilities", "clientInfo" }).Contains(x.Name))) { result["reason"] = "invalid_initialize"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+ } else if (method == "tools/list" || method == "ping") {
+  if (obj["params"] != null && (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+ } else if (method == "tools/call") {
+  var a = obj["params"] as JObject;
+  if (a == null || a.Count != 2 || a["name"] == null || a["arguments"] == null) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+  var tool = (string)a["name"]; result["tool"] = (new [] { "hf_repo_info", "hf_models_search" }).Contains(tool) ? tool : "unapproved";
+  var args = a["arguments"] as JObject;
+  if (args == null) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+  if (tool == "hf_repo_info") {
+   result["action"] = "repo.overview"; result["fixture"] = "public-gpt2";
+   var expected = JObject.Parse("{\\\"repos\\\":[\\\"openai-community/gpt2\\\"],\\\"kind\\\":\\\"model\\\",\\\"fields\\\":[\\\"license\\\",\\\"downloads\\\",\\\"pipelineTag\\\"]}");
+   if (!JToken.DeepEquals(args, expected)) { result["reason"] = "invalid_arguments"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+   result["requiredRole"] = "Mcp.Reader|Mcp.Analyst";
+  } else if (tool == "hf_models_search") {
+   result["action"] = "repo.search"; result["fixture"] = "search-public-model";
+   if (args.Count != 2 || (string)args["query"] != "gpt2" || args["limit"] == null || args["limit"].Type != JTokenType.Integer || (int)args["limit"] < 1 || (int)args["limit"] > 2) { result["reason"] = "invalid_arguments"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+   result["requiredRole"] = "Mcp.Analyst";
+   if (role[0] != "Mcp.Analyst") { result["reason"] = "missing_analyst"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+  } else { result["reason"] = "unapproved_tool"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+ } else { result["reason"] = "unsupported_method"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+}
+result["matchedRole"] = role[0]; result["decision"] = "allow"; result["reason"] = "allowed"; result["branch"] = "allow_pre_forward";
+return result.ToString(Newtonsoft.Json.Formatting.None);
+} catch { result["reason"] = "malformed"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+}'''})
+# Session ownership check before any allow can reach the backend.
+node(i,'set-variable',{'name':'sessionOwner','value':'@(((Jwt)context.Variables["jwt"]).Claims["tid"][0] + "|" + ((Jwt)context.Variables["jwt"]).Claims["oid"][0])'})
+ch=node(i,'choose');wh=node(ch,'when',{'condition':'@(context.Request.Headers.ContainsKey("Mcp-Session-Id"))'})
+node(wh,'cache-lookup-value',{'key':'@("mcp-session:" + context.Request.Headers.GetValueOrDefault("Mcp-Session-Id", ""))','variable-name':'storedOwner'})
+ch2=node(wh,'choose');bad=node(ch2,'when',{'condition':'@(!context.Variables.ContainsKey("storedOwner") || (string)context.Variables["storedOwner"] != (string)context.Variables["sessionOwner"])'})
+node(bad,'set-variable',{'name':'decisionJson','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="session_mismatch"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
+# Enforce sessions on every post-initialize request.
+ch=node(i,'choose');bad=node(ch,'when',{'condition':'@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] == "allow" && (string)JObject.Parse((string)context.Variables["decisionJson"])["method"] != "initialize" && !context.Request.Headers.ContainsKey("Mcp-Session-Id"))'})
+node(bad,'set-variable',{'name':'decisionJson','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="missing_session"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
+t=node(i,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.decision');node(t,'metadata',{'name':'audit','value':'@((string)context.Variables["decisionJson"])'})
+c=node(i,'choose');w=node(c,'when',{'condition':'@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] != "allow")'});ret(w,403,'Forbidden','{"error":"mcp_policy_denied"}')
+node(i,'set-header',{'name':'Authorization','exists-action':'delete'});node(i,'set-header',{'name':'Cookie','exists-action':'delete'})
+node(i,'set-backend-service',{'base-url':'https://huggingface.co'})
+node(i,'rewrite-uri',{'template':'/mcp','copy-unmatched-params':'false'})
+q=node(i,'set-query-parameter',{'name':'bouquet','exists-action':'override'});node(q,'value',text='ptc')
+b=node(p,'backend');node(b,'forward-request',{'buffer-response':'false','timeout':'60'})
+o=node(p,'outbound');h=node(o,'set-header',{'name':'x-mcp-request-id','exists-action':'override'});node(h,'value',text='@(context.RequestId.ToString())')
+c=node(o,'choose');w=node(c,'when',{'condition':'@(context.Response.Headers.ContainsKey("Mcp-Session-Id") && context.Variables.ContainsKey("sessionOwner"))'})
+node(w,'cache-store-value',{'key':'@("mcp-session:" + context.Response.Headers.GetValueOrDefault("Mcp-Session-Id", ""))','value':'@((string)context.Variables["sessionOwner"])','duration':'600'})
+t=node(o,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.transport');node(t,'metadata',{'name':'audit','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["stage"]="transport"; e["transportStatus"]=context.Response.StatusCode; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
+e=node(p,'on-error');t=node(e,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.error');node(t,'metadata',{'name':'requestId','value':'@(context.RequestId.ToString())'})
+r=node(e,'return-response');node(r,'set-status',{'code':'401','reason':'Unauthorized'});h=node(r,'set-header',{'name':'WWW-Authenticate','exists-action':'override'});node(h,'value',text='Bearer resource_metadata="${gateway_url}/mcp-auth/.well-known/oauth-protected-resource"');node(r,'set-body',text='{"error":"authentication_or_policy_error"}')
+E.indent(p);Path('policy/mcp.xml.tftpl').write_text(E.tostring(p,encoding='unicode')+'\n')
+print('Generated environment-free candidate policy; Azure compilation and live tests are still required.')

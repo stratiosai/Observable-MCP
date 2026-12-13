@@ -1,0 +1,16 @@
+input,purpose,source_in_target,owner,required_role,validation,example
+tenant_id,Token issuer and provider boundary,Entra tenant overview,IAM,Directory read,Portal matches CLI and token tid,<tenant-guid>
+subscription_id,Azure billing and deployment,Approved subscription,Azure platform,Scoped deployer,Enabled and belongs to selected tenant,<subscription-guid>
+resource_group_name,Disposable ownership boundary,Approved pilot RG,Azure platform,Contributor on RG,No mixed or borrowed resources,rg-mcp-pilot
+location,Regional capability and cost,Approved region list,Azure platform,Deploy permissions,SKU/capacity and retail price verified,eastus
+state_backend,Isolated locked Terraform state,Approved encrypted state backend,Azure platform,State access,New key; no personal state,<backend-and-key>
+api_app_id,Expected token audience,Resource app registration,IAM,App owner,Single-tenant v2 access tokens,<api-app-guid>
+client_id,Allowed delegated client,Public client registration,Client owner,App owner,PKCE and actual callback tested,<client-guid>
+callback,OAuth return URL,Installed client output,Client owner,App owner,Exact URI registered and used,http://localhost:<port>/<callback>
+roles,Reader and Analyst grants,Enterprise app assignments,IAM,App assignment rights,Two different OIDs and dated direct grants,Mcp.Reader;Mcp.Analyst
+gateway_url,Managed MCP path,Deployed APIM server URL,Azure platform,APIM reader,TLS and unauthenticated challenge,https://<gateway>/hf-lab/mcp
+workspace,Independent evidence store,Approved Log Analytics workspace,Security,Log Analytics Reader,Real decision and transport rows queryable,<workspace-resource-id>
+domain,Disposable user UPN suffix,Verified target domain,IAM,User administrator,No personal UPNs copied,<verified-domain>
+vendor_profile,Fixed public fixtures,Current vendor MCP schema,Tool owner,Tool approval,Pinned schema and approved argument shapes,https://huggingface.co/mcp?bouquet=ptc
+subscription_b,Later cross-subscription proof,Separate approved subscription,Azure platform,Scoped deployer,Different ID; same Entra tenant,<subscription-b-guid>
+model_deployment,Later real Foundry agent,Existing approved model/project,Foundry owner,Inference and agent rights,Cost/entitlement and per-user flow tested,<project-and-model>

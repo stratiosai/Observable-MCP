@@ -1,39 +1,43 @@
-# Execution status - partial, no live gateway
+# Execution status - partial, no live business proof
 
-Verified: local Mac access, Azure Portal Archytum identity, standard browser CLI
-login, organization/domain lookup, subscribed-SKU lookup, and zero accessible
-subscriptions returned by ARM. Existing cached non-Archytum subscriptions were
-not used. The CLI device-code path failed with error 530035; standard interactive
-browser login succeeded. No tenant security policy was changed.
+The owner changed the lab account from Archytum to the personal Azure account.
+Portal and CLI identity match. The selected subscription is Enabled; subscription
+Owner and tenant Global Administrator access were read back. No existing project
+resource was adopted or changed. Archytum is no longer the deployment target.
+Corporate replay remains separate.
 
-Read-only vendor discovery: Hugging Face protocol 2025-06-18, server 0.5.7;
-anonymous default and openai profiles both advertised hf_whoami,
-hub_repo_details and hf_fs. hub_repo_search was absent in both snapshots.
-The details schema uses repo_ids, repo_type and operations. Search is not silently
-substituted. A session ID must accompany subsequent requests; it is held only in
-memory by scripts/discover_hf.py. The initial Python urllib attempt failed local
-CA validation; curl succeeded with certificate checking enabled.
+A reviewed six-addition foundation saved plan is being applied in a new disposable
+resource group. The workspace and Application Insights have been created. One
+APIM Developer unit is Activating. No tier increase has been requested. Approximate
+East US retail gateway cost: $0.0658/hour plus telemetry. The owner authorized the
+lowest supporting tiers and deletion after evidence export.
 
-Implemented locally: Terraform closed foundation (one Developer APIM, workspace,
-workspace-based Insights, logger, service-level deny guard); backend-free init
-and validate; synthetic strict request/role contract with no-forward tests;
-target preflight; KQL templates extracted from the plan; evidence export.
+Two disposable member users, a resource API and a public desktop client have been
+created. Direct Reader and Analyst assignments to distinct users were read back.
+Delegated consent is scoped to those two principals and the pilot API, not the
+whole tenant. Raw credentials and IDs remain in an ignored private run mapping.
+Actual Codex OAuth and fresh-token checks are still pending.
 
-Missing: deployable native MCP API and final enforcement policy, validated
-session ownership, live diagnostics/read-back, Entra registrations/two users,
-Codex OAuth integration, business calls, telemetry reconciliation, Sentinel
-incident, other client integrations, cross-subscription deployment and vendor ACL
-proof. The foundation root intentionally creates no vendor forwarding route.
+Hugging Face legacy anonymous discovery advertised hf_whoami, hub_repo_details
+and hf_fs; hub_repo_search is absent. The current public PTC profile advertises
+hf_repo_info and hf_models_search. The owner explicitly approved these equivalent
+tools for the same GPT-2 overview and search limit of two. Schemas are pinned in
+fixtures/hf-schema-ptc.json. No arbitrary execution or write tool is approved.
 
-M0 partial (subscription IAM/resources cannot be inspected); M1 waiting on user
-subscription enrollment and target cost window; M2 partial (foundation validated,
-final native policy not implemented); M3-M6 pending dependencies; M7-M9 pending;
-M10 partial evidence packaging only. P1-P4 have not passed.
+Implemented: closed foundation Terraform; separate native MCP route Terraform;
+candidate JWT/action/header/session policy; metadata API; diagnostics design;
+identity setup with partial-run mapping; target preflight; ten offline unittest
+groups; KQL templates; nine-page partial PDF and source archive exporter. Both
+Terraform roots validate locally. The native policy has not yet compiled in Azure.
+The Python tests are an offline contract, not tests of the deployed APIM policy.
 
-Browser takeover remains with the user for GoDaddy sign-in and Azure subscription
-billing agreement. Do not inspect that browser until the user returns control.
+M0/M1 discovery sufficient for this personal deployment; M2 local candidate built
+but Azure validation pending; M3 assignments verified but user OAuth pending;
+M4 foundation provisioning; M5 policy live validation pending; M6 four cases
+pending; M7-M9 pending; M10 progress packaging only. P1-P4 have not passed.
 
-After the user finishes: refresh Archytum login, list subscriptions, verify target
-and permissions/providers/policies. Resolve the search schema before billing
-starts where possible. Review the actual foundation+route plan, then deploy the
-lowest supported tier, test, export evidence and delete owned services.
+Next: poll the existing foundation apply; verify completion; apply the reviewed
+native route plan; fix any Azure compilation failure while keeping traffic closed;
+verify authentication and session isolation; execute actual Codex C1-C4; export
+independently queryable evidence; delete owned lab resources. Remove route state
+before foundation state. Preserve unrelated resources and owner recovery access.

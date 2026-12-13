@@ -3,8 +3,9 @@
 A disposable Azure MCP observability lab: delegated user identity, per-tool
 permissions, gateway decision evidence, and a portable enterprise replay.
 
-**Work in progress. No live proof has passed yet.** The implemented Terraform
-root provisions a closed foundation only. It has no vendor forwarding API.
+**Work in progress. No live proof has passed yet.** The foundation Terraform root provisions a closed gateway; a separate route root
+contains the native MCP API candidate, which still needs Azure policy compilation
+and live verification.
 The Python policy contract is an offline model, not a production security layer.
 
 ## Local checks
@@ -45,12 +46,12 @@ Caps can overshoot and are not guarantees of a hard spending limit.
 
 ## Before live MCP calls
 
-Follow [identity setup](identity/README.md). The final native MCP route, JWT policy,
-strict action enforcement, session isolation and diagnostics still need to be
-implemented and read back from Azure. Verify the current vendor schema first:
+Follow [identity setup](identity/README.md). The native MCP route, JWT policy, strict action enforcement, session isolation and
+diagnostics candidates in `infra/envs/route-a/` need to compile and be verified
+in Azure before use. Verify the current vendor schema first:
 
 ```sh
-python3 scripts/discover_hf.py --profile default
+python3 scripts/discover_hf.py --profile ptc
 ```
 
 This is an explicit live, anonymous, read-only schema probe. It is separate from
@@ -80,3 +81,29 @@ A second subscription, other real AI clients, Sentinel incidents, Agent 365,
 Purview and vendor ACL proof remain separate milestones; they are not inferred
 from this foundation or from local tests. Corporate replay requires fresh tenant
 IDs, registrations, state and permissions and its own live evidence.
+
+## Native route and progress report
+
+`infra/envs/route-a/` uses a separate local state and references the completed
+foundation by name. It creates no second gateway. Fill its example variables
+from the private API/client mapping, validate the target, plan, review and apply.
+It must wait for the foundation apply to succeed. A native API without its API
+policy inherits the foundation deny guard. The API policy intentionally overrides
+that guard only on its own authenticated pilot route.
+
+The current approved profile is Hugging Face PTC. Only `hf_repo_info` for the
+fixed GPT-2 repository and fields, and `hf_models_search` with query gpt2 and
+limit 1-2, are allowed. Unknown tools or extra arguments are denied.
+
+Generate the local progress report with:
+
+```sh
+python3 -m pip install -r requirements-report.txt
+python3 scripts/export_evidence.py --synthetic
+```
+
+A synthetic report is a sample, not deployment evidence. The live local report
+reads sanitized run status. Its source ZIP excludes runs, actual variable files,
+state, caches, saved plans and credentials. Render and inspect the PDF before
+sharing. Destroy the route root before the foundation root so resource ownership
+remains consistent. Role/identity cleanup uses the private created-object mapping.

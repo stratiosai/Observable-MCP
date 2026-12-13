@@ -1,0 +1,8 @@
+# Separate route state. Apply only after closed foundation is fully provisioned.
+tenant_id           = "REPLACE_WITH_APPROVED_TENANT_GUID"
+subscription_id     = "REPLACE_WITH_APPROVED_SUBSCRIPTION_GUID"
+resource_group_name = "rg-REPLACE"
+gateway_name        = "REPLACE-apim"
+api_app_id          = "REPLACE_WITH_API_APPLICATION_GUID"
+client_id           = "REPLACE_WITH_PUBLIC_CLIENT_GUID"
+run_id              = "REPLACE_WITH_UNIQUE_CAMPAIGN"

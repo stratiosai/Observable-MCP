@@ -1,0 +1,1180 @@
+{
+  "endpoint": "https://huggingface.co/mcp?bouquet=ptc",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "co.huggingface/mcp",
+    "version": "0.5.7",
+    "title": "Hugging Face",
+    "websiteUrl": "https://huggingface.co/mcp",
+    "icons": [
+      {
+        "src": "https://huggingface.co/favicon.ico"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "hf_models_search",
+      "title": "Search Hugging Face models",
+      "description": "Search Hugging Face model repositories (weights, checkpoints, LLMs) by name, or browse. Find fine-tune, adapter, GGUF and quantized builds using name prefixes and filters for owner, task, library, language, license, parameter size or base-model lineage. Sort by downloads, likes, trending, date or parameter count. Returns repository IDs and hf:// URIs. See hf_repo_fulltext_search, hf_trending.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Name/prefix search (not semantic or README text). Omit to browse.",
+            "type": "string"
+          },
+          "authorsAny": {
+            "description": "OR of owners: user/org names or profile uris (items[].author).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "idsAny": {
+            "description": "OR of exact repository IDs (items[].id).",
+            "type": "array",
+            "items": {
+              "description": "Repository ID (owner/name) or returned uri.",
+              "type": "string"
+            }
+          },
+          "papersAny": {
+            "description": "OR of paper arXiv IDs (or hf://papers/ID uris).",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "arXiv ID, e.g. 2501.00001; hf://papers/ID uris are accepted."
+            }
+          },
+          "tagsAll": {
+            "description": "AND of exact stored tags (no commas or spaces; dataset tags are namespaced).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tagsAnyGroups": {
+            "description": "AND of OR groups of tags; values without slash, space, plus or comma.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "direction": {
+            "default": "desc",
+            "description": "asc only for id, createdAt, numParameters, numRows or mainSize.",
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum items to return (default 20, max 100).",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "nextCursor from a previous call (same args); full scans take 100s of pages.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sort": {
+            "default": "trendingScore",
+            "description": "Sort key; numParameters asc puts unknown first (use numParametersMin=1).",
+            "type": "string",
+            "enum": [
+              "trendingScore",
+              "likes",
+              "likes30d",
+              "lastModified",
+              "createdAt",
+              "id",
+              "downloads",
+              "numParameters"
+            ]
+          },
+          "fields": {
+            "description": "Fields to return instead of the defaults; kind/id/uri/url are always included.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "author",
+                "createdAt",
+                "lastModified",
+                "likes",
+                "visibility",
+                "disabled",
+                "sha",
+                "tags",
+                "trendingScore",
+                "downloads",
+                "downloadsAllTime",
+                "gated",
+                "pipelineTag",
+                "libraryName",
+                "safetensors",
+                "numParameters",
+                "baseModels",
+                "inferenceProviders",
+                "spaces",
+                "datasets",
+                "config",
+                "transformersInfo"
+              ]
+            }
+          },
+          "task": {
+            "description": "Single pipeline tag, e.g. text-generation.",
+            "type": "string"
+          },
+          "librariesAll": {
+            "description": "AND of bare model library tags, e.g. transformers or diffusers.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "languagesAll": {
+            "description": "AND of bare model language tags, e.g. en.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "licensesAll": {
+            "description": "AND of licenses, e.g. apache-2.0.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gated": {
+            "description": "True matches auto/manual gating; false matches ungated.",
+            "type": "boolean"
+          },
+          "providersAny": {
+            "description": "OR of provider IDs, e.g. baseten, primeintellect, fal-ai, hf-inference.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "anyProvider": {
+            "description": "Require any live provider; inference_provider=all.",
+            "type": "boolean",
+            "const": true
+          },
+          "inference": {
+            "description": "warm: any live provider; cold/frozen: no provider.",
+            "type": "string",
+            "enum": [
+              "warm",
+              "cold",
+              "frozen"
+            ]
+          },
+          "numParametersMin": {
+            "type": "integer"
+          },
+          "numParametersMax": {
+            "type": "integer"
+          },
+          "numParametersAny": {
+            "description": "OR of exact parameter counts (numbers, not \"7B\" strings).",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "createdAt": {
+            "type": "object",
+            "properties": {
+              "gt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "gte": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "lt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "lte": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "description": "Bounds object {gt|gte, lt|lte}: ISO date or datetime."
+          },
+          "baseModelRelationsAny": {
+            "description": "OR of lineage relations (base is a heuristic).",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "base",
+                "adapter",
+                "merge",
+                "quantized",
+                "finetune"
+              ]
+            }
+          },
+          "baseModelsAll": {
+            "description": "AND of base_model:ID tags. Reuse model items[].id.",
+            "type": "array",
+            "items": {
+              "description": "Repository ID (owner/name) or returned uri.",
+              "type": "string"
+            }
+          },
+          "baseModelRelation": {
+            "description": "Relation for baseModelsAll, e.g. quantized.",
+            "type": "string",
+            "enum": [
+              "adapter",
+              "merge",
+              "quantized",
+              "finetune"
+            ]
+          },
+          "datasetsAny": {
+            "description": "OR of linked training dataset IDs.",
+            "type": "array",
+            "items": {
+              "description": "Repository ID (owner/name) or returned uri.",
+              "type": "string"
+            }
+          },
+          "appsAny": {
+            "description": "OR of local app IDs, e.g. llama.cpp, ollama, vllm, mlx-lm.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search Hugging Face models",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returnedCount": {
+            "type": "integer"
+          },
+          "completeness": {
+            "type": "object",
+            "properties": {
+              "hasMore": {
+                "type": "boolean"
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "page_budget",
+                  "ranking_window",
+                  "owner_fanout_cap",
+                  "items_cap",
+                  "text_budget"
+                ]
+              },
+              "hint": {
+                "type": "string"
+              },
+              "unknownOwners": {
+                "description": "authorsAny names matching no user or organization.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "hasMore"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "model"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "uri": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "lastModified": {
+                  "type": "string"
+                },
+                "likes": {
+                  "type": "number"
+                },
+                "visibility": {
+                  "description": "public, private, or (Spaces) protected.",
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                },
+                "sha": {
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Exact values for tag filters.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "trendingScore": {
+                  "type": "number"
+                },
+                "downloads": {
+                  "type": "number",
+                  "description": "Last 30 days."
+                },
+                "downloadsAllTime": {
+                  "type": "number"
+                },
+                "gated": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "manual"
+                      ]
+                    }
+                  ]
+                },
+                "pipelineTag": {
+                  "description": "Value for task.",
+                  "type": "string"
+                },
+                "libraryName": {
+                  "type": "string"
+                },
+                "numParameters": {
+                  "description": "Safetensors, else GGUF, total, as numParameters filters match. Request with fields numParameters; may also come with safetensors or sort numParameters.",
+                  "type": "number"
+                },
+                "safetensors": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "description": "Parameters, not bytes.",
+                      "type": "number"
+                    },
+                    "parameters": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                "config": {
+                  "type": "object"
+                },
+                "transformersInfo": {
+                  "type": "object",
+                  "properties": {
+                    "autoModel": {
+                      "type": "string"
+                    },
+                    "pipelineTag": {
+                      "type": "string"
+                    },
+                    "processor": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "inferenceProviders": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string"
+                      },
+                      "providerId": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "task": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "isModelAuthor": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "provider"
+                    ]
+                  }
+                },
+                "baseModels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "model"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "uri": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "uri",
+                      "url"
+                    ]
+                  }
+                },
+                "baseModelRelation": {
+                  "type": "string"
+                },
+                "spaces": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "space"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "uri": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "uri",
+                      "url"
+                    ]
+                  }
+                },
+                "datasets": {
+                  "description": "From dataset: tags only; not a full training-data list.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "dataset"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "uri": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "uri",
+                      "url"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "uri",
+                "url"
+              ]
+            }
+          }
+        },
+        "required": [
+          "nextCursor",
+          "returnedCount",
+          "completeness",
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "hf_repo_info",
+      "title": "Inspect Hugging Face repositories",
+      "description": "Inspect Hugging Face repository metadata (details, statistics, access status) by ID, URI or URL. Get available details for models, datasets, Spaces or storage buckets: model card metadata including license, base models and training datasets; gated/visibility status, downloads, likes, parameter counts, GGUF summary, storage size and, on request, chat template. Space details include SDK, runtime stage and hardware. Select the metadata to return for up to 50 repositories per call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Repository or file: hf:// uri (preferred), owner/name or URL."
+            },
+            "description": "Up to 50 repositories: returned uris (hf://...), owner/name IDs or URLs."
+          },
+          "kind": {
+            "description": "Kind for bare IDs. Omit to auto-detect model, then dataset, then Space.",
+            "type": "string",
+            "enum": [
+              "model",
+              "dataset",
+              "space",
+              "bucket"
+            ]
+          },
+          "revision": {
+            "description": "Branch, tag or commit for every repo (not buckets).",
+            "type": "string"
+          },
+          "fields": {
+            "description": "Fields beyond kind/id/uri/url. Default: all but chatTemplate, spaces, numSpaces.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "revision",
+                "sha",
+                "author",
+                "visibility",
+                "gated",
+                "disabled",
+                "createdAt",
+                "lastModified",
+                "downloads",
+                "downloadsAllTime",
+                "likes",
+                "tags",
+                "pipelineTag",
+                "libraryName",
+                "license",
+                "languages",
+                "baseModels",
+                "baseModelRelation",
+                "datasets",
+                "models",
+                "spaces",
+                "numSpaces",
+                "numChildModels",
+                "safetensors",
+                "gguf",
+                "chatTemplate",
+                "chatTemplateTruncated",
+                "config",
+                "transformersInfo",
+                "inferenceProviders",
+                "usedStorage",
+                "description",
+                "citation",
+                "paperswithcodeId",
+                "prettyName",
+                "taskCategories",
+                "sizeCategories",
+                "sdk",
+                "title",
+                "emoji",
+                "shortDescription",
+                "subdomain",
+                "runtime",
+                "size",
+                "numFiles"
+              ]
+            }
+          }
+        },
+        "required": [
+          "repos"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Inspect Hugging Face repositories",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "model",
+                        "dataset",
+                        "space",
+                        "bucket"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "uri": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "redirectedFrom": {
+                      "description": "Previous repository ID when a rename redirect was followed.",
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string"
+                    },
+                    "sha": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "description": "public, private, or (Spaces) protected.",
+                      "type": "string"
+                    },
+                    "gated": {
+                      "description": "false, auto or manual.",
+                      "type": [
+                        "boolean",
+                        "string"
+                      ]
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "lastModified": {
+                      "type": "string"
+                    },
+                    "downloads": {
+                      "description": "Last 30 days.",
+                      "type": "integer"
+                    },
+                    "downloadsAllTime": {
+                      "type": "integer"
+                    },
+                    "likes": {
+                      "type": "integer"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pipelineTag": {
+                      "type": "string"
+                    },
+                    "libraryName": {
+                      "type": "string"
+                    },
+                    "license": {
+                      "type": "string"
+                    },
+                    "languages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "baseModels": {
+                      "description": "First 20.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "model",
+                              "dataset",
+                              "space",
+                              "bucket"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "uri": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "uri",
+                          "url"
+                        ]
+                      }
+                    },
+                    "baseModelRelation": {
+                      "type": "string"
+                    },
+                    "datasets": {
+                      "description": "Models: declared in the card. Spaces: linked. First 20.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "model",
+                              "dataset",
+                              "space",
+                              "bucket"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "uri": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "uri",
+                          "url"
+                        ]
+                      }
+                    },
+                    "models": {
+                      "description": "Spaces: linked models, first 20.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "model",
+                              "dataset",
+                              "space",
+                              "bucket"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "uri": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "uri",
+                          "url"
+                        ]
+                      }
+                    },
+                    "spaces": {
+                      "description": "Models: Spaces using it, first 20. Only when requested in fields.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "model",
+                              "dataset",
+                              "space",
+                              "bucket"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "uri": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "uri",
+                          "url"
+                        ]
+                      }
+                    },
+                    "numSpaces": {
+                      "description": "Only when requested in fields.",
+                      "type": "integer"
+                    },
+                    "numChildModels": {
+                      "description": "Fine-tunes, adapters, merges and quantizations.",
+                      "type": "integer"
+                    },
+                    "safetensors": {
+                      "description": "Parameter counts (not bytes).",
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "parameters": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "gguf": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "description": "Parameter count.",
+                          "type": "integer"
+                        },
+                        "architecture": {
+                          "type": "string"
+                        },
+                        "contextLength": {
+                          "type": "integer"
+                        },
+                        "bosToken": {
+                          "type": "string"
+                        },
+                        "eosToken": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "chatTemplate": {
+                      "description": "Jinja, from GGUF or tokenizer_config.json. Only when requested in fields.",
+                      "type": "string"
+                    },
+                    "chatTemplateTruncated": {
+                      "type": "boolean"
+                    },
+                    "config": {
+                      "type": "object",
+                      "properties": {
+                        "model_type": {
+                          "type": "string"
+                        },
+                        "architectures": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "vocab_size": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "transformersInfo": {
+                      "type": "object",
+                      "properties": {
+                        "autoModel": {
+                          "type": "string"
+                        },
+                        "pipelineTag": {
+                          "type": "string"
+                        },
+                        "processor": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "inferenceProviders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "provider": {
+                            "type": "string"
+                          },
+                          "providerId": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "task": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider"
+                        ]
+                      }
+                    },
+                    "usedStorage": {
+                      "description": "Bytes, all revisions.",
+                      "type": "integer"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "citation": {
+                      "type": "string"
+                    },
+                    "paperswithcodeId": {
+                      "type": "string"
+                    },
+                    "prettyName": {
+                      "type": "string"
+                    },
+                    "taskCategories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "sizeCategories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "sdk": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "emoji": {
+                      "type": "string"
+                    },
+                    "shortDescription": {
+                      "type": "string"
+                    },
+                    "subdomain": {
+                      "type": "string"
+                    },
+                    "runtime": {
+                      "type": "object"
+                    },
+                    "size": {
+                      "description": "Buckets: total bytes.",
+                      "type": "integer"
+                    },
+                    "numFiles": {
+                      "description": "Buckets only.",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "uri",
+                    "url"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "not_found",
+                            "auth_required",
+                            "gated",
+                            "invalid",
+                            "upstream_error"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ref",
+                    "error"
+                  ]
+                }
+              ]
+            },
+            "description": "One per requested repo, in order: a record or {ref, error}."
+          },
+          "returnedCount": {
+            "type": "integer"
+          },
+          "errorCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "returnedCount",
+          "errorCount"
+        ]
+      }
+    }
+  ],
+  "availableTools": [
+    "hf_models_search",
+    "hf_datasets_search",
+    "hf_spaces_list",
+    "hf_spaces_search",
+    "hf_trending",
+    "hf_repo_fulltext_search",
+    "hf_hub_lookup",
+    "hf_filter_values",
+    "hf_hardware_flavors",
+    "hf_buckets_list",
+    "hf_repo_info",
+    "hf_repo_list_files",
+    "hf_repo_paths_info",
+    "hf_repo_read_text",
+    "hf_repo_read_image",
+    "hf_repo_history",
+    "hf_dataset_structure",
+    "hf_dataset_rows",
+    "hf_papers_search",
+    "hf_daily_papers",
+    "hf_paper_get",
+    "hf_paper_read",
+    "hf_collections_search",
+    "hf_collection_get",
+    "hf_docs_search",
+    "hf_docs_read",
+    "hf_space_tools",
+    "hf_space_invoke",
+    "hf_profile_get",
+    "hf_org_members",
+    "hf_follow_graph",
+    "hf_user_likes",
+    "hf_repo_likers",
+    "hf_activity",
+    "hf_discussions_list",
+    "hf_discussion_get",
+    "hf_whoami"
+  ],
+  "searchAvailable": true
+}

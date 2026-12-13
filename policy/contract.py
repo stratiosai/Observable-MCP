@@ -52,12 +52,12 @@ def decide(raw, claims):
     a = p['arguments']
     if not isinstance(a, dict):
         return Decision(False, 'invalid_arguments')
-    if p['name'] == 'hub_repo_details':
-        if a != {'repo_ids': ['openai-community/gpt2'], 'repo_type': 'model', 'operations': ['overview']}:
+    if p['name'] == 'hf_repo_info':
+        if a != {'repos': ['openai-community/gpt2'], 'kind': 'model', 'fields': ['license','downloads','pipelineTag']}:
             return Decision(False, 'invalid_arguments', 'repo.overview')
         return Decision(True, 'allowed', 'repo.overview')
-    if p['name'] == 'hub_repo_search':
-        if set(a) != {'query', 'repo_type', 'limit'} or a['query'] != 'gpt2' or a['repo_type'] != 'model' or type(a['limit']) is not int or not 1 <= a['limit'] <= 2:
+    if p['name'] == 'hf_models_search':
+        if set(a) != {'query', 'limit'} or a['query'] != 'gpt2' or type(a['limit']) is not int or not 1 <= a['limit'] <= 2:
             return Decision(False, 'invalid_arguments', 'repo.search')
         if claims['roles'] != ['Mcp.Analyst']:
             return Decision(False, 'missing_analyst', 'repo.search')
