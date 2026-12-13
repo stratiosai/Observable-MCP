@@ -134,11 +134,21 @@ def main():
    if not f.is_file() or any(x in f.parts for x in ['.terraform','__pycache__']):continue
    if f.name.endswith(('.tfvars','.tfplan','.pyc')) or '.tfstate' in f.name:continue
    files.append(f)
+ revision_run=subprocess.run(['git','-C',str(ROOT),'rev-parse','HEAD'],capture_output=True,text=True)
+ if revision_run.returncode==0:
+  revision='Source commit: '+revision_run.stdout.strip()+'\n'
+  dirty=subprocess.run(['git','-C',str(ROOT),'status','--porcelain','--untracked-files=no'],capture_output=True,text=True)
+  revision+='Tracked worktree modifications: '+('yes' if dirty.stdout.strip() else 'no')+'\n'
+ elif (ROOT/'SOURCE_REVISION.txt').exists():
+  revision=(ROOT/'SOURCE_REVISION.txt').read_text()+'Rebuilt from portable source; inspect per-file hashes.\n'
+ else:revision='Source revision unavailable; per-file hashes remain authoritative.\n'
  with zipfile.ZipFile(out/'replay.zip','w',zipfile.ZIP_DEFLATED) as z:
   for f in files:z.write(f,f.relative_to(ROOT))
   manifest='path,sha256\n'+''.join(str(f.relative_to(ROOT))+','+hashlib.sha256(f.read_bytes()).hexdigest()+'\n' for f in files)
   if (ROOT/'docs/plans.md').exists():
    z.write(ROOT/'docs/plans.md','plans.md');manifest+='plans.md,'+hashlib.sha256((ROOT/'docs/plans.md').read_bytes()).hexdigest()+'\n'
+  z.writestr('SOURCE_REVISION.txt',revision)
+  manifest+='SOURCE_REVISION.txt,'+hashlib.sha256(revision.encode()).hexdigest()+'\n'
   z.writestr('SOURCE_MANIFEST.csv',manifest)
  with (out/'SHA256SUMS').open('w') as f:
   for item in [pdf,out/'replay.zip']:f.write(hashlib.sha256(item.read_bytes()).hexdigest()+'  '+str(item.relative_to(out))+'\n')
