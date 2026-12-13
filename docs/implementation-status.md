@@ -1,4 +1,6 @@
-# Personal four-call proof verified; active lab deleted
+# Historical four-call proof
+
+This report covers the earlier two-account lab. The subsequent three-client Stratios lab remains running. See the [three-client proof](three-client-pilot.md) and [Stryker deployment specification](stryker-replay-spec.md).
 
 The personal Azure lab completed the four actual Codex business calls with two
 separate delegated Entra users. The accepted window contains exactly three

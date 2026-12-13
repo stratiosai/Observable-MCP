@@ -1,7 +1,6 @@
 # Replay the MCP proof in a Stryker test tenant
 
-Use the plan’s personal Azure evidence as the comparison baseline. The personal
-lab has been deleted. The replay starts with a new approved test subscription,
+Use the plan’s personal Azure evidence as the comparison baseline. The current three-client Stratios lab remains running. Use the [state and least-privilege specification](stryker-replay-spec.md) for the team handoffs. The replay starts with a new approved test subscription,
 disposable resource group, workspace, directory objects and Terraform state.
 
 ## 1. Confirm target and owners

@@ -14,3 +14,15 @@ domain,Disposable user UPN suffix,Verified target domain,IAM,User administrator,
 vendor_profile,Fixed public fixtures,Current vendor MCP schema,Tool owner,Tool approval,Pinned schema and approved argument shapes,https://huggingface.co/mcp?bouquet=ptc
 subscription_b,Later cross-subscription proof,Separate approved subscription,Azure platform,Scoped deployer,Different ID; same Entra tenant,<subscription-b-guid>
 model_deployment,Later real Foundry agent,Existing approved model/project,Foundry owner,Inference and agent rights,Cost/entitlement and per-user flow tested,<project-and-model>
+gateway_insights,Telemetry routing,APIM API diagnostic,Observability engineer,Scoped diagnostics configuration,"W3C, metadata-only, 100% pilot sampling; verify linked workspace",<component-id>
+foundry_project,Foundry client boundary,Foundry project endpoint,Foundry owner,Foundry User for build/test,"Record account, project, region, model SKU, capacity and version",<project-endpoint>
+foundry_agent_connection,Agent attribution,Foundry agent and version,Agent owner,Project-scoped author,"Match version, tool URL and delegated connection",<agent-version-and-connection>
+studio_environment,Power Platform boundary,Environment details,Environment admin,Environment-scoped admin,"Confirm Dataverse, region, type, DLP and maker access",<environment-guid>
+studio_agent,Studio attribution,Agent overview and Dataverse,Studio maker,Bot author in environment,Record bot ID and creator; capture selected agent,<bot-guid>
+studio_billing,Metered environment,Power Platform billing policy and Azure account resource,FinOps and PP admin,Environment billing authority and scoped Azure rights,Read back linkage and enabled product meters,<billing-policy-guid>
+studio_connection,Delegated Studio caller,Manage connections,Test user,Agent access and Mcp.Reader,Both enabled tools show connected to the intended user,<connection-reference>
+client_registrations,Separate clients,Entra app registrations,IAM,Pilot application custodian,"Match Foundry, Studio and desktop client IDs to gateway bindings",<three-client-ids>
+desktop_bridge,Local MCP entry point,Codex Settings > MCP Servers,Desktop owner,Local project configuration access,"Confirm stdio command, absolute config path and APIM URL",<local-config-path>
+sentinel_rule,Incident generation,Workspace analytics rule,Detection engineering,Microsoft Sentinel Contributor,"Validate request ID, account mapping and actual linked alert",<rule-arm-id>
+defender_scope,Investigation access,Defender portal,SOC reader,Scoped Sentinel or unified RBAC reader,Open linked alert and match its result to the denied request,<incident-link>
+purview_audit,Workload audit coverage,Exchange and Purview,Compliance team,Audit Logs for setup; Audit Reader for search,"Verify ingestion, assigned M365 license, search time and actual rows",<verified-utc-and-search-id>

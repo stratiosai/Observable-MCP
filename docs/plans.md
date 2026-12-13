@@ -3,8 +3,10 @@
 Goal: independently reconstruct a permitted and a denied MCP action from the
 person, client, gateway and vendor sides, then replay with fresh corporate bindings.
 Use public fixtures, the lowest supporting Azure tiers, $0 new seats, continuous
-evidence and deletion of disposable services after export. Keep private state,
+evidence and owner-directed lifecycle management. Keep the current Stratios lab running with automatic cleanup disabled. Keep private state,
 credentials, real identifiers and company data out of this repository.
+
+The goal also includes a Stryker reproduction specification and companion PDF describing the observed Azure, Entra, Power Platform, clients and security state, team handoffs, least-privilege scopes and acceptance evidence. See [Stryker replay specification](stryker-replay-spec.md).
 
 ## Milestones
 

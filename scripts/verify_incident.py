@@ -57,8 +57,13 @@ def verify(args):
     matches = []
     for alert in alerts:
         details = json.loads(json.loads(alert["ExtendedProperties"]).get("Custom Details", "{}"))
+        # Sentinel omits empty custom details. Studio can send a signed call
+        # without a case reference, while the other clients may supply one.
+        gateway_case = audit.get("clientCaseRef") or ""
+        alert_cases = [value for value in details.get("CaseRef", []) if value]
+        case_matches = gateway_case in alert_cases if gateway_case else not alert_cases
         if (request in details.get("RequestId", [])
-                and audit["clientCaseRef"] in details.get("CaseRef", [])
+                and case_matches
                 and audit["tool"] in details.get("ToolName", [])):
             accounts = json.loads(alert["Entities"])
             if any(e.get("AadTenantId") == tenant and e.get("AadUserId") == audit["userOid"] for e in accounts):
