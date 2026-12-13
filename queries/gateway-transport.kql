@@ -1,0 +1,10 @@
+// TEMPLATE: verify the live resource-specific table and actual request-ID mapping.
+ApiManagementGatewayLogs
+| where TimeGenerated >= ago(2h)
+| where _ResourceId =~ "<apim-a-resource-id>"
+| where ApiId == "hf-lab"
+| project TimeGenerated, CorrelationId, ResponseCode, BackendResponseCode,
+    BackendTime, TotalTime, IsRequestSuccess
+| order by TimeGenerated asc
+// Compare a successful call and terminal denial in this same feed. Do not infer
+// prevention from missing telemetry alone; inspect the deployed return branch.

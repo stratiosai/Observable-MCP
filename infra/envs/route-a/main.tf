@@ -61,6 +61,7 @@ locals {
     run_id          = var.run_id
     gateway_id      = data.azurerm_api_management.pilot.id
     gateway_url     = local.gateway_url
+    policy_version  = "ptc-p1-${substr(filesha256("${path.module}/../../../policy/mcp.xml.tftpl"), 0, 12)}"
   }
 }
 resource "azapi_resource" "mcp" {
@@ -138,3 +139,16 @@ resource "azurerm_api_management_api_policy" "metadata" {
   XML
 }
 output "mcp_url" { value = "${local.gateway_url}/hf-lab/mcp" }
+
+variable "workspace_name" { type = string }
+data "azurerm_log_analytics_workspace" "pilot" {
+  name                = var.workspace_name
+  resource_group_name = var.resource_group_name
+}
+resource "azurerm_monitor_diagnostic_setting" "gateway" {
+  name                           = "mcp-pilot-gateway-resource-logs"
+  target_resource_id             = data.azurerm_api_management.pilot.id
+  log_analytics_workspace_id     = data.azurerm_log_analytics_workspace.pilot.id
+  log_analytics_destination_type = "Dedicated"
+  enabled_log { category = "GatewayLogs" }
+}

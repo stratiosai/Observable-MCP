@@ -10,7 +10,7 @@ The Python policy contract is an offline model, not a production security layer.
 
 ## Local checks
 
-Requirements: Python 3.10+, Terraform 1.15.7 or newer (<2), Azure CLI, curl.
+Requirements: Python 3.11+, Terraform 1.15.7 or newer (<2), Azure CLI, curl.
 
 ```sh
 python3 -m unittest discover -s tests -v

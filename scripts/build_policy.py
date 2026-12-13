@@ -24,20 +24,24 @@ result["gatewaySub"] = "${subscription_id}"; result["requestId"] = context.Reque
 result["serverKey"] = "hf-lab"; result["tid"] = tid; result["userOid"] = oid;
 result["principalType"] = "user"; result["clientId"] = client; result["surface"] = "Codex";
 result["scope"] = "Mcp.Invoke"; result["roles"] = new JArray(role);
-result["policyVersion"] = "ptc-p1-v1"; result["decision"] = "deny";
+result["policyVersion"] = "${policy_version}"; result["decision"] = "deny";
 result["reason"] = "invalid_request"; result["branch"] = "deny_pre_forward";
 result["method"] = "unknown"; result["tool"] = "unknown"; result["action"] = "unknown";
 if (oid == "" || tid != "${tenant_id}" || client != "${client_id}") { result["reason"] = "invalid_identity"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 if (role.Length != 1 || (role[0] != "Mcp.Reader" && role[0] != "Mcp.Analyst")) { result["reason"] = "unknown_or_conflicting_roles"; return result.ToString(Newtonsoft.Json.Formatting.None); }
-var allowedHeaders = new [] { "host", "authorization", "content-type", "content-length", "accept", "accept-encoding", "accept-language", "user-agent", "connection", "mcp-protocol-version", "mcp-session-id", "origin", "traceparent", "tracestate", "x-request-id" };
+var allowedHeaders = new [] { "host", "authorization", "content-type", "content-length", "accept", "accept-encoding", "accept-language", "user-agent", "connection", "mcp-protocol-version", "mcp-session-id", "origin", "traceparent", "tracestate", "x-request-id", "x-mcp-case-ref" };
 foreach (var key in context.Request.Headers.Keys) { if (!allowedHeaders.Contains(key.ToLowerInvariant())) { result["reason"] = "unapproved_header"; return result.ToString(Newtonsoft.Json.Formatting.None); } }
 if (context.Request.Method != "POST") { result["reason"] = "unsupported_http_method"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 if (!context.Request.Headers.GetValueOrDefault("Content-Type", "").Split(';')[0].Trim().Equals("application/json", StringComparison.OrdinalIgnoreCase)) { result["reason"] = "invalid_content_type"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+var caseRef = context.Request.Headers.GetValueOrDefault("x-mcp-case-ref", "");
+if (caseRef != "" && !System.Text.RegularExpressions.Regex.IsMatch(caseRef, "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")) { result["reason"] = "invalid_case_reference"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+// Operator correlation only. Never trust this header for identity or authorization.
+result["clientCaseRef"] = caseRef;
 var raw = (string)context.Variables["raw"];
 // Public ASCII fixture: reject escape syntax before checking duplicate property names.
 // This intentionally rejects otherwise legal escaped strings outside this pilot.
 if (raw.Length > 16384 || raw.Contains("\\\\")) { result["reason"] = "oversized_or_escaped_body"; return result.ToString(Newtonsoft.Json.Formatting.None); }
-if (raw.Contains("//") || raw.Contains("/*") || System.Text.RegularExpressions.Regex.IsMatch(raw, ",\\s*[}\\]]")) { result["reason"] = "nonstandard_json"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+if (raw.Contains("//") || raw.Contains("/*") || System.Text.RegularExpressions.Regex.IsMatch(raw, @",\\s*[}\\]]")) { result["reason"] = "nonstandard_json"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 var keys = System.Text.RegularExpressions.Regex.Matches(raw, "\\\"([^\\\"]*)\\\"\\\\s*:");
 var seen = new System.Collections.Generic.List<string>();
 foreach (System.Text.RegularExpressions.Match key in keys) { if (seen.Contains(key.Groups[1].Value)) { result["reason"] = "duplicate_field"; return result.ToString(Newtonsoft.Json.Formatting.None); } seen.Add(key.Groups[1].Value); }
@@ -78,8 +82,8 @@ return result.ToString(Newtonsoft.Json.Formatting.None);
 } catch { result["reason"] = "malformed"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 }'''})
 # Session ownership check before any allow can reach the backend.
-node(i,'set-variable',{'name':'sessionOwner','value':'@(((Jwt)context.Variables["jwt"]).Claims["tid"][0] + "|" + ((Jwt)context.Variables["jwt"]).Claims["oid"][0])'})
-ch=node(i,'choose');wh=node(ch,'when',{'condition':'@(context.Request.Headers.ContainsKey("Mcp-Session-Id"))'})
+node(i,'set-variable',{'name':'sessionOwner','value':'@{ var e=JObject.Parse((string)context.Variables["decisionJson"]); return (string)e["tid"] + "|" + (string)e["userOid"]; }'})
+ch=node(i,'choose');wh=node(ch,'when',{'condition':'@(context.Request.Headers.ContainsKey("Mcp-Session-Id") && (string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] == "allow")'})
 node(wh,'cache-lookup-value',{'key':'@("mcp-session:" + context.Request.Headers.GetValueOrDefault("Mcp-Session-Id", ""))','variable-name':'storedOwner'})
 ch2=node(wh,'choose');bad=node(ch2,'when',{'condition':'@(!context.Variables.ContainsKey("storedOwner") || (string)context.Variables["storedOwner"] != (string)context.Variables["sessionOwner"])'})
 node(bad,'set-variable',{'name':'decisionJson','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="session_mismatch"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
@@ -88,7 +92,7 @@ ch=node(i,'choose');bad=node(ch,'when',{'condition':'@((string)JObject.Parse((st
 node(bad,'set-variable',{'name':'decisionJson','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="missing_session"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
 t=node(i,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.decision');node(t,'metadata',{'name':'audit','value':'@((string)context.Variables["decisionJson"])'})
 c=node(i,'choose');w=node(c,'when',{'condition':'@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] != "allow")'});ret(w,403,'Forbidden','{"error":"mcp_policy_denied"}')
-node(i,'set-header',{'name':'Authorization','exists-action':'delete'});node(i,'set-header',{'name':'Cookie','exists-action':'delete'})
+node(i,'set-header',{'name':'Authorization','exists-action':'delete'});node(i,'set-header',{'name':'Cookie','exists-action':'delete'});node(i,'set-header',{'name':'x-mcp-case-ref','exists-action':'delete'})
 node(i,'set-backend-service',{'base-url':'https://huggingface.co'})
 node(i,'rewrite-uri',{'template':'/mcp','copy-unmatched-params':'false'})
 q=node(i,'set-query-parameter',{'name':'bouquet','exists-action':'override'});node(q,'value',text='ptc')
