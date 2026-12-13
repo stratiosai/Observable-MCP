@@ -11,7 +11,7 @@ def toml_value(value):
     return json.dumps(value)
 
 def settings(server,url,client_id,api_app_id,case_ref=None):
-    spec={'url':url,'auth':'oauth','oauth':{'client_id':client_id,'callback_port':8400,'callback_url':'http://localhost:8400/callback'},
+    spec={'url':url,'auth':'oauth','oauth_resource':'api://'+api_app_id,'oauth':{'client_id':client_id,'callback_port':8400,'callback_url':'http://localhost:8400/callback'},
         'scopes':['api://'+api_app_id+'/Mcp.Invoke'],'enabled_tools':['hf_repo_info','hf_models_search'],
         'startup_timeout_sec':60,'tool_timeout_sec':60}
     if case_ref:spec['http_headers']={'x-mcp-case-ref':case_ref}
@@ -20,14 +20,14 @@ def settings(server,url,client_id,api_app_id,case_ref=None):
     return ['-c','mcp_servers='+toml_value({server:spec}),'-c','mcp_oauth_callback_url="http://localhost:8400/callback"']
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['login','logout','case']);p.add_argument('--identity-map',required=True);p.add_argument('--url',required=True);p.add_argument('--user',choices=['reader','analyst'],required=True);p.add_argument('--case',choices=['C1','C2','C3','C4']);p.add_argument('--output-dir',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['login','logout','case']);p.add_argument('--identity-map',required=True);p.add_argument('--no-browser',action='store_true');p.add_argument('--url',required=True);p.add_argument('--user',choices=['reader','analyst'],required=True);p.add_argument('--case',choices=['C1','C2','C3','C4']);p.add_argument('--output-dir',required=True);a=p.parse_args()
     d=json.loads(pathlib.Path(a.identity_map).read_text());server='hf_lab_'+a.user
     if not a.url.startswith('https://') or not a.url.endswith('/hf-lab/mcp'):raise SystemExit('Use the verified HTTPS native MCP route.')
     out=pathlib.Path(a.output_dir);out.mkdir(parents=True,exist_ok=True)
     if a.action in ['login','logout']:
         # Separate server names yield separate OAuth credential-store keys.
         # Fresh user OIDs must still be verified by the gateway before case acceptance.
-        cmd=['codex']+settings(server,a.url,d['client']['appId'],d['api']['appId'])+['mcp',a.action,server]
+        cmd=['codex']+settings(server,a.url,d['client']['appId'],d['api']['appId'])+['mcp',a.action,server]+(['--no-browser'] if a.action=='login' and a.no_browser else [])
         return subprocess.call(cmd)
     if not a.case:raise SystemExit('--case required')
     expected_user='reader' if a.case in ['C1','C2'] else 'analyst'

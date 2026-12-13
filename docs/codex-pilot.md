@@ -47,3 +47,21 @@ different signed OIDs at the gateway before accepting attribution.
 10. Export evidence, log out the two disposable MCP aliases and perform the
     owned-scope cleanup. Restore no unrelated client setting because the helper
     only supplied invocation-time overrides.
+
+## Verified Entra interoperability details
+
+The first completed browser flow failed token exchange with AADSTS9010010 because
+Codex used the gateway HTTPS resource indicator while the delegated scope belonged
+to the registered API identifier URI. The runner now sets `oauth_resource` to
+`api://<api-app-id>`; the gateway still validates the v2 API application audience.
+The protected-resource metadata continues to identify the actual HTTPS MCP route.
+
+For a controlled test identity, use `login --no-browser` in a local interactive
+terminal. This mode still accepts the loopback HTTP callback while optionally
+waiting for hidden callback input. Open the actual printed authorization URL with
+`prompt=login` and the disposable user's `login_hint` so a cached owner session
+cannot silently substitute for the tester. Preserve all original security, state,
+PKCE, callback, scope, client and resource parameters. Let the owner enter the
+private temporary credential and complete MFA; never paste a callback code into
+chat. Confirm CLI completion and then the signed gateway OID before claiming
+identity success.
