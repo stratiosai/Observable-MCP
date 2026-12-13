@@ -1,0 +1,15 @@
+// Replace the request IDs with the two APIM policy decision IDs for your run.
+let requests = dynamic(["<denied-request-id>", "<allowed-request-id>"]);
+let since = ago(6h);
+AppTraces
+| where TimeGenerated > since and Message == "mcp.decision"
+| extend Audit = parse_json(tostring(Properties.audit))
+| where tostring(Audit.method) == "tools/call" and tostring(Audit.requestId) in (requests)
+| project TimeGenerated, Audit, OperationId, ParentId
+| join kind=leftouter (
+    AppRequests
+    | where TimeGenerated > since
+    | project OperationId, ParentId = Id, HTTP = ResultCode, Success
+) on OperationId, ParentId
+| project TimeGenerated, Audit, OperationId, ParentId, HTTP, Success
+| order by TimeGenerated asc

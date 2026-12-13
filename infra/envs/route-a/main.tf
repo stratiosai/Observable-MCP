@@ -47,6 +47,15 @@ variable "client_id" {
   }
 }
 variable "run_id" { type = string }
+variable "client_surface" {
+  description = "Configured client label. Match to a client-side event to establish the origin of an individual call."
+  type        = string
+  default     = "Codex"
+  validation {
+    condition     = contains(["Codex", "Foundry OAuth connection"], var.client_surface)
+    error_message = "Choose a supported pilot client label."
+  }
+}
 data "azurerm_api_management" "pilot" {
   name                = var.gateway_name
   resource_group_name = var.resource_group_name
@@ -58,6 +67,7 @@ locals {
     subscription_id     = var.subscription_id
     api_app_id          = var.api_app_id
     client_id           = var.client_id
+    client_surface      = var.client_surface
     run_id              = var.run_id
     gateway_id          = data.azurerm_api_management.pilot.id
     gateway_url         = local.gateway_url

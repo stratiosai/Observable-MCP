@@ -25,7 +25,7 @@ result["schema"] = "mcp.lab.v1"; result["stage"] = "decision";
 result["runId"] = "${run_id}"; result["gatewayResourceId"] = string.Join("/", new [] { "", "subscriptions", "${subscription_id}", "resourceGroups", "${resource_group_name}", "providers", "Microsoft.ApiManagement", "service", "${gateway_name}" });
 result["gatewaySub"] = "${subscription_id}"; result["requestId"] = context.RequestId.ToString();
 result["serverKey"] = "hf-lab"; result["tid"] = tid; result["userOid"] = oid;
-result["principalType"] = "user"; result["clientId"] = client; result["surface"] = "Codex";
+result["principalType"] = "user"; result["clientId"] = client; result["surface"] = "${client_surface}";
 result["scope"] = "Mcp.Invoke"; result["roles"] = new JArray(role);
 result["policyVersion"] = "${policy_version}"; result["decision"] = "deny";
 result["reason"] = "invalid_request"; result["branch"] = "deny_pre_forward";
@@ -34,7 +34,9 @@ result["method"] = "unknown"; result["tool"] = "unknown"; result["action"] = "un
 if (oid == "" || tid != "${tenant_id}" || client != "${client_id}") { result["reason"] = "invalid_identity"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 if (role.Length != 1 || (role[0] != "Mcp.Reader" && role[0] != "Mcp.Analyst")) { result["reason"] = "unknown_or_conflicting_roles"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 var allowedHeaders = new [] { "host", "authorization", "content-type", "content-length", "accept", "accept-encoding", "accept-language", "user-agent", "connection", "mcp-protocol-version", "mcp-session-id", "origin", "traceparent", "tracestate", "x-request-id", "x-mcp-case-ref" };
-foreach (var key in context.Request.Headers.Keys) { if (!allowedHeaders.Contains(key.ToLowerInvariant())) { result["reason"] = "unapproved_header"; return result.ToString(Newtonsoft.Json.Formatting.None); } }
+var foundryHeaders = new [] { "baggage", "x-ms-useragent", "x-ms-foundry-baggage", "client-request-id", "mcp-method", "mcp-name", "x-forwarded-for" };
+var fromFoundry = (string)result["surface"] == "Foundry OAuth connection";
+foreach (var key in context.Request.Headers.Keys) { if (!allowedHeaders.Contains(key.ToLowerInvariant()) && !(fromFoundry && foundryHeaders.Contains(key.ToLowerInvariant()))) { result["reason"] = "unapproved_header"; return result.ToString(Newtonsoft.Json.Formatting.None); } }
 if (context.Request.Method != "POST") { result["reason"] = "unsupported_http_method"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 if (!context.Request.Headers.GetValueOrDefault("Content-Type", "").Split((char)59)[0].Trim().Equals("application/json", StringComparison.OrdinalIgnoreCase)) { result["reason"] = "invalid_content_type"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 var caseRef = context.Request.Headers.GetValueOrDefault("x-mcp-case-ref", "");
@@ -56,8 +58,10 @@ try {
 var obj = JObject.Parse(raw);
 if ((string)obj["jsonrpc"] != "2.0" || obj.Properties().Any(x => !(new [] { "jsonrpc", "id", "method", "params" }).Contains(x.Name))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
 result["paramsType"] = obj["params"] == null ? "absent" : obj["params"].Type.ToString();
-var method = (string)obj["method"]; result["method"] = (new [] { "initialize", "notifications/initialized", "tools/list", "tools/call", "ping" }).Contains(method) ? method : "unsupported";
+var method = (string)obj["method"]; result["method"] = (new [] { "initialize", "notifications/initialized", "tools/list", "tools/call", "ping", "server/discover" }).Contains(method) ? method : "unsupported";
+if (context.Request.Headers.ContainsKey("mcp-method") && context.Request.Headers.GetValueOrDefault("mcp-method", "") != method) { result["reason"]="method_header_mismatch"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 var protocolParams = obj["params"] as JObject;
+if (context.Request.Headers.ContainsKey("mcp-name") && (protocolParams == null || context.Request.Headers.GetValueOrDefault("mcp-name", "") != (string)protocolParams["name"])) { result["reason"]="name_header_mismatch"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 if (protocolParams != null) {
  result["protocolMetaPresent"] = protocolParams["_meta"] != null;
  if (protocolParams["_meta"] != null) {
@@ -70,6 +74,10 @@ if (method == "notifications/initialized") {
  if (obj["id"] != null || (obj["params"] != null && obj["params"].Type != JTokenType.Null && (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
 } else {
  if (obj["id"] == null || (obj["id"].Type != JTokenType.Integer && obj["id"].Type != JTokenType.String)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+ if (fromFoundry && method == "server/discover") {
+  result["decision"]="protocol"; result["reason"]="use_initialize"; result["branch"]="local_protocol_response";
+  return result.ToString(Newtonsoft.Json.Formatting.None);
+ }
  if (method == "initialize") {
   var a = obj["params"] as JObject;
   if (a != null) { var pv = (string)a["protocolVersion"]; result["requestedProtocol"] = System.Text.RegularExpressions.Regex.IsMatch(pv ?? "", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$") ? pv : "other"; }
@@ -85,6 +93,7 @@ if (method == "notifications/initialized") {
   if (tool == "hf_repo_info") {
    result["action"] = "repo.overview"; result["fixture"] = "public-gpt2";
    var expected = JObject.Parse("{\\\"repos\\\":[\\\"openai-community/gpt2\\\"],\\\"kind\\\":\\\"model\\\",\\\"fields\\\":[\\\"license\\\",\\\"downloads\\\",\\\"pipelineTag\\\"]}");
+   if (fromFoundry && args["revision"] != null && args["revision"].Type == JTokenType.String && (string)args["revision"] == "main") { expected["revision"] = "main"; }
    if (!JToken.DeepEquals(args, expected)) { result["reason"] = "invalid_arguments"; return result.ToString(Newtonsoft.Json.Formatting.None); }
    result["requiredRole"] = "Mcp.Reader|Mcp.Analyst";
   } else if (tool == "hf_models_search") {
@@ -110,9 +119,15 @@ node(bad,'set-variable',{'name':'decisionJson','value':'@{ var e = JObject.Parse
 ch=node(i,'choose');bad=node(ch,'when',{'condition':'@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] == "allow" && (string)JObject.Parse((string)context.Variables["decisionJson"])["method"] != "initialize" && context.Request.Headers.ContainsKey("Mcp-Session-Id") && context.Request.Headers.GetValueOrDefault("Mcp-Session-Id", "") == "")'})
 node(bad,'set-variable',{'name':'decisionJson','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="missing_session"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
 t=node(i,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.decision');node(t,'metadata',{'name':'audit','value':'@((string)context.Variables["decisionJson"])'})
+# A legacy MCP endpoint signals the modern discovery probe to use initialize.
+negotiation = node(i, 'choose')
+fallback = node(negotiation, 'when', {'condition': '@((string)JObject.Parse((string)context.Variables["decisionJson"])["reason"] == "use_initialize")'})
+ret(fallback, 200, "OK", '@{ var reply = new JObject(); reply["jsonrpc"] = "2.0"; reply["id"] = JObject.Parse((string)context.Variables["raw"])["id"]; var err = new JObject(); err["code"] = -32601; err["message"] = "Method not found"; reply["error"] = err; return reply.ToString(Newtonsoft.Json.Formatting.None); }')
 c=node(i,'choose');w=node(c,'when',{'condition':'@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] != "allow")'});ret(w,403,'Forbidden','{"error":"mcp_policy_denied"}')
 # Protocol metadata never affects action authorization and is not sent to the vendor.
 node(i,'set-body',text='@{ var o=JObject.Parse((string)context.Variables["raw"]); var p=o["params"] as JObject; if (p != null) { p.Remove("_meta"); if ((string)o["method"] == "tools/list" && p["cursor"] != null && p["cursor"].Type == JTokenType.Null) { p.Remove("cursor"); } } return o.ToString(Newtonsoft.Json.Formatting.None); }')
+for diagnostic_header in ['baggage', 'x-ms-useragent', 'x-ms-foundry-baggage', 'client-request-id']:
+ node(i,'set-header',{'name':diagnostic_header,'exists-action':'delete'})
 node(i,'set-header',{'name':'Authorization','exists-action':'delete'});node(i,'set-header',{'name':'Cookie','exists-action':'delete'});node(i,'set-header',{'name':'x-mcp-case-ref','exists-action':'delete'})
 node(i,'set-backend-service',{'backend-id':'hf-ptc'})
 node(i,'rewrite-uri',{'template':'/mcp','copy-unmatched-params':'false'})
