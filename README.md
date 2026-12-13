@@ -6,6 +6,8 @@ Why put a gateway here? An employee may look up a known repository while lacking
 
 ![Three clients reaching the Hugging Face MCP service through the Azure gateway, with separate telemetry and audit paths](assets/three-client-mcp-verified.png)
 
+The [Agent 365 and Defender follow-up plan](docs/agent-365/plans.md) describes the three-client comparison, Microsoft preview support and evidence required for each new claim.
+
 | If you are… | Start here |
 |---|---|
 | Briefing leadership | [Architecture overview and proof boundaries](docs/observability-overview.md) |

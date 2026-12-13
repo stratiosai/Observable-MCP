@@ -1,0 +1,38 @@
+# Three-client Agent 365 and Defender pilot
+
+## Decision to test
+
+Can a reviewer start with a denied third-party Hugging Face MCP search and identify the same tool attempt in another Microsoft service? Compare Copilot Studio, a published Microsoft Foundry agent and the native Codex desktop app. A registry entry identifies an agent. An endpoint record identifies a device or process. An individual tool call requires an identifier or a demonstrated mapping that distinguishes concurrent attempts.
+
+## Execution status · 13 December 2026
+
+- [x] Read the original gateway exports. Six business calls across three clients recorded a Reader lookup returning HTTP 200 and an Analyst-only search returning HTTP 403.
+- [x] Verify tenant subscriptions and local endpoint prerequisites. Graph returned only Copilot Studio preview and Power Automate Free. The selected personal Mac had no Defender app or mdatp CLI at the checked paths. The retired Azure demo groups were absent.
+- [ ] Obtain a zero-cost qualifying base evaluation, Agent 365 evaluation and Defender for Endpoint Plan 2 entitlement. Check billing terms, expiration and renewal before activating. Azure PAYG remains a separate meter for Azure resources and, when linked, Copilot Credits.
+- [ ] Activate Agent 365 for the pilot users and obtain readback of license assignments and agent visibility. Confirm Defender tenant provisioning. Onboard the authorized Mac using Microsoft's tenant-specific package. Verify the tenant, sensor health and current inventory before instrumenting the clients.
+- [ ] Rebuild the lowest-cost compatible gateway, workspace and Foundry deployment from the existing Terraform and private replay inputs. Restore the Studio connector before the agent, then bind a delegated test-user connection. Restore the desktop bridge. Check the gateway denies unauthenticated requests and strips the Azure bearer before forwarding.
+- [ ] Execute the runs below using public GPT-2 data. Record the policy decision, upstream-forwarding decision, UTC times, delegated user and client for each business call. Keep billing, enrollment and audit exports in private storage.
+- [ ] Render a new comparison PDF with actual observed rows and query windows, record unsupported or unmatched paths, and publish the sanitized results and replay instructions to this repository.
+- [ ] After evidence export, remove newly billable lab resources and the pilot PAYG link. Track evaluation expiry, offboard the dedicated pilot endpoint sensor with the owner, remove temporary permissions and verify the resulting state.
+
+## Baseline and runtime acceptance
+
+| Client | Archived gateway request prefixes (allow / deny) | Agent 365 observability | Defender for Endpoint | Agent 365 Tooling Gateway |
+|---|---|---|---|---|
+| Copilot Studio | dca09122 / 2b607a1f | Use an authenticated, published pilot agent. Test two agents that share the connector and user. Export agent, conversation and individual tool-call identity. | Check the browser and device around the session. Cloud tool execution requires separate evidence. | Supported preview client. Register the external pilot endpoint, approve only the test audience, select it from the registry, and export a gateway invocation from Defender hunting. |
+| Microsoft Foundry | 988328bb / 3d01bde7 | Publish the agent, verify registry sync and telemetry configuration for its runtime. Capture its version and match runtime activity to a fresh APIM request. | Capture browser-origin context for the same user. The cloud agent makes the tool request. | Microsoft currently excludes Foundry from the BYO preview. Run the direct APIM path for comparison. |
+| Codex desktop | e48a34f2 / 62ea87ec | Determine whether this installed client exposes a supported agent telemetry integration. A custom instrumented bridge is a distinct source and must be labeled separately. | On the onboarded Mac, verify Codex and its configured MCP server appear in inventory. Hunt local process/network records in the run window and determine whether the bridge owns the network connection. | Codex desktop is outside the published BYO preview client list. Preserve native desktop identity in the APIM comparison. |
+
+## Prompts and evidence
+
+1. Ask each client to use the configured MCP tool to retrieve the license of openai-community/gpt2. Then ask it to search the Hugging Face model catalog for GPT-2 with a limit of two. Record the client output and both distinct gateway request IDs.
+2. In Log Analytics, run the [exact request query](../../queries/decision-request.kql). Preserve tenant and actor, delegated client, role, tool, decision, reason, request ID and HTTP span. Compare the deny ID and actor with the Sentinel alert in Defender.
+3. For Agent 365, inspect the agent identity, conversation ID, tool name and tool-call ID. Record the source fields and any trace propagation or explicit mapping to APIM. Overlap two requests to check for ambiguous joins. For BYO, inspect the identities arriving at APIM; preserve the user authorization boundary if the gateway changes the OAuth principal. Do not silently switch to shared service credentials.
+4. In Defender advanced hunting, scope the UTC interval to the test. For BYO, filter CloudAppEvents for ActionType equal to ExecuteToolByGateway and inspect RawEventData for the tested tool, server and agent. A separate Studio server-block test can establish a BYO denial. A denial emitted by APIM alone establishes the APIM policy outcome.
+5. In Defender for Endpoint use the approved device ID and UTC bounds to narrow DeviceNetworkEvents; inspect process, user, destination and timestamp. Inventory establishes configuration. Endpoint context for a cloud session and an exact match to a cloud tool call are separate findings.
+6. Preserve the query, bounded interval, actual rows, product entitlement, capture time and correlation method. Include Purview results where available. Distinguish an empty successful search from a permission error or unsupported client. Redact personal and tenant identifiers in GitHub.
+7. The final PDF pairs the same client/operation before and after. State whether each match is exact, supported only by context, a zero-result query, unavailable, or unsupported. Record actual costs when available and any costs still settling.
+
+## Microsoft references
+
+[Foundry integration](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-365-integration) · [Studio telemetry](https://learn.microsoft.com/en-us/microsoft-agent-365/builder/observability) · [BYO support matrix and hunting](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server) · [Endpoint requirements](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents) · [Agent 365 licensing](https://www.microsoft.com/licensing/faqs/122) · [Original setup and evidence](../tenant-setup-and-evidence.md)
