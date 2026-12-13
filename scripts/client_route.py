@@ -71,6 +71,28 @@ def main():
     session.put(policy, json={"properties": {"format": "rawxml", "value": xml}},
                 timeout=90).raise_for_status()
     session.get(policy, timeout=45).raise_for_status()
+    pilot_diagnostic = f"https://management.azure.com{gateway_id}/apis/hf-lab/diagnostics/applicationinsights"
+    version = {"api-version": "2024-05-01"}
+    source = session.get(pilot_diagnostic, params=version, timeout=45)
+    source.raise_for_status()
+    logger_id = source.json()["properties"]["loggerId"]
+    if not logger_id.casefold().startswith((gateway_id + "/loggers/").casefold()):
+        raise SystemExit("Expected an Application Insights logger on the pilot gateway.")
+    metadata_only = {
+        direction: {leg: {"body": {"bytes": 0}, "headers": []} for leg in ("request", "response")}
+        for direction in ("frontend", "backend")
+    }
+    diagnostic = {
+        "loggerId": logger_id,
+        "alwaysLog": "allErrors",
+        "httpCorrelationProtocol": "W3C",
+        "logClientIp": False,
+        "sampling": {"percentage": 100, "samplingType": "fixed"},
+        "verbosity": "information",
+        **metadata_only,
+    }
+    session.put(root + "/diagnostics/applicationinsights", params=version,
+                json={"properties": diagnostic}, timeout=90).raise_for_status()
     props["subscriptionRequired"] = False
     session.put(root, json={"properties": props}, timeout=90).raise_for_status()
     print(f"{service['gatewayUrl'].rstrip('/')}/{api_name}/mcp")
