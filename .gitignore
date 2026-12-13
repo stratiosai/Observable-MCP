@@ -12,4 +12,4 @@ tmp/
 crash.*
 
 # Original user-provided plan stays local; publish the sanitized runbook.
-plans.md
+/plans.md
