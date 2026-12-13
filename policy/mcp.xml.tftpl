@@ -27,6 +27,21 @@
 				</return-response>
 			</when>
 		</choose>
+		<!-- Power Platform transport metadata stays at the gateway. -->
+		<choose>
+			<when condition='@("${client_surface}" == "Copilot Studio OAuth connection")'>
+				<set-header name="x-ms-correlation-id" exists-action="delete" />
+				<set-header name="x-ms-client-request-id" exists-action="delete" />
+				<set-header name="x-ms-nexus" exists-action="delete" />
+				<set-header name="x-ms-nexus-source-environment-id" exists-action="delete" />
+				<set-header name="x-ms-apim-referrer" exists-action="delete" />
+				<set-header name="x-donotuse-ms-caller-app-id" exists-action="delete" />
+				<set-header name="x-ms-gateway-object-id" exists-action="delete" />
+				<set-header name="x-ms-environment-id" exists-action="delete" />
+				<set-header name="x-ms-apim-referrer-prefix" exists-action="delete" />
+				<set-header name="x-ms-apim-callback" exists-action="delete" />
+			</when>
+		</choose>
 		<set-variable name="raw" value="@(context.Request.Body.As&lt;string&gt;(preserveContent: true))" />
 		<set-variable name="decisionJson" value="@{
 var jwt = (Jwt)context.Variables["jwt"];
@@ -52,12 +67,12 @@ var foundryHeaders = new [] { "baggage", "x-ms-useragent", "x-ms-foundry-baggage
 var fromFoundry = (string)result["surface"] == "Foundry OAuth connection";
 foreach (var key in context.Request.Headers.Keys) {
  var name = key.ToLowerInvariant();
- if (allowedHeaders.Contains(name) || (fromFoundry &amp;&amp; foundryHeaders.Contains(name))) { continue; }
+ if (allowedHeaders.Contains(name) || ((string)result["surface"] == "Copilot Studio OAuth connection" &amp;&amp; name == "x-forwarded-for") || (fromFoundry &amp;&amp; foundryHeaders.Contains(name))) { continue; }
  if (fromFoundry &amp;&amp; name == "transfer-encoding"
      &amp;&amp; !context.Request.Headers.ContainsKey("Content-Length")
      &amp;&amp; context.Request.Headers.GetValueOrDefault("Transfer-Encoding", "").Trim().Equals("chunked", StringComparison.OrdinalIgnoreCase)) { continue; }
  result["reason"] = "unapproved_header";
- if (fromFoundry &amp;&amp; System.Text.RegularExpressions.Regex.IsMatch(key, "^[A-Za-z0-9-]{1,48}$")) { result["rejectedHeaderName"] = name; }
+ if ((fromFoundry || (string)result["surface"] == "Copilot Studio OAuth connection") &amp;&amp; System.Text.RegularExpressions.Regex.IsMatch(key, "^[A-Za-z0-9-]{1,48}$")) { result["rejectedHeaderName"] = name; }
  return result.ToString(Newtonsoft.Json.Formatting.None);
 }
 if (context.Request.Method != "POST") { result["reason"] = "unsupported_http_method"; return result.ToString(Newtonsoft.Json.Formatting.None); }
