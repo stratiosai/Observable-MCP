@@ -3,10 +3,11 @@
 A disposable Azure MCP observability lab: delegated user identity, per-tool
 permissions, gateway decision evidence, and a portable enterprise replay.
 
-**P1 remains incomplete.** The personal lab's native gateway and policy are
-deployed, both Terraform roots have zero drift, and a real missing-token 401 was
-matched to Log Analytics. The four delegated-user Codex business cases are pending.
-The Python policy contract is an offline model, not a production security layer.
+**The personal four-call proof passed.** Actual Codex calls from two delegated
+users produced three valid public vendor results and a Reader search denied
+before forwarding. Client evidence, signed-identity traces and GatewayLogs agree.
+Cleanup is in progress; the PDF labels remaining expanded-plan/corporate gates.
+The Python contract tests are an offline model, not the deployed security layer.
 
 Native Codex OAuth hit an Entra resource-indicator incompatibility. The current
 procedure uses a direct Entra authorization-code + PKCE helper and Codex's supported
@@ -52,8 +53,8 @@ Caps can overshoot and are not guarantees of a hard spending limit.
 ## Before live MCP calls
 
 Follow [identity setup](identity/README.md). The native MCP route, JWT policy, strict action enforcement, session isolation and
-diagnostics in `infra/envs/route-a/` have compiled in this lab; fresh user, session
-and per-tool runtime checks still need to pass. Verify all controls in a new tenant. Verify the current vendor schema first:
+diagnostics in `infra/envs/route-a/` have compiled in this lab; both delegated identities and the four core per-tool outcomes were verified live.
+The full negative matrix and corporate controls still require their own tests. Verify the current vendor schema first:
 
 ```sh
 python3 scripts/discover_hf.py --profile ptc

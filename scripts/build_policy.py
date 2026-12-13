@@ -11,6 +11,8 @@ v=node(i,'validate-azure-ad-token',{'tenant-id':'${tenant_id}','header-name':'Au
 c=node(v,'client-application-ids');node(c,'application-id',text='${client_id}')
 a=node(v,'audiences');node(a,'audience',text='${api_app_id}')
 r=node(v,'required-claims');q=node(r,'claim',{'name':'scp','match':'any','separator':' '});node(q,'value',text='Mcp.Invoke')
+# Optional SSE listening and explicit session deletion are not offered by this pilot.
+methodChoose=node(i,'choose');methodWhen=node(methodChoose,'when',{'condition':'@(context.Request.Method == "GET" || context.Request.Method == "DELETE")'});ret(methodWhen,405,'Method Not Allowed','{"error":"stream_or_delete_not_supported"}')
 node(i,'set-variable',{'name':'raw','value':'@(context.Request.Body.As<string>(preserveContent: true))'})
 node(i,'set-variable',{'name':'decisionJson','value':'''@{
 var jwt = (Jwt)context.Variables["jwt"];
@@ -40,16 +42,32 @@ if (caseRef != "" && !System.Text.RegularExpressions.Regex.IsMatch(caseRef, "^[0
 result["clientCaseRef"] = caseRef;
 var raw = (string)context.Variables["raw"];
 if (raw.Length > 16384 || raw.Contains("\\\\")) { result["reason"] = "oversized_or_escaped_body"; return result.ToString(Newtonsoft.Json.Formatting.None); }
-if (raw.Contains("//") || raw.Contains("/*") || System.Text.RegularExpressions.Regex.IsMatch(raw, @",\\s*[}\\]]")) { result["reason"] = "nonstandard_json"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+var outside = ""; var inString = false; var escaped = false;
+foreach (var c in raw) {
+ if (inString) { if (escaped) { escaped=false; } else if (c == (char)92) { escaped=true; } else if (c == (char)34) { inString=false; } }
+ else if (c == (char)34) { inString=true; outside += "Q"; }
+ else { outside += c; }
+}
+if (outside.Contains("//") || outside.Contains("/*") || System.Text.RegularExpressions.Regex.IsMatch(outside, @",\\s*[}\\]]")) { result["reason"] = "nonstandard_json"; return result.ToString(Newtonsoft.Json.Formatting.None); }
 var keys = System.Text.RegularExpressions.Regex.Matches(raw, "\\\"([^\\\"]*)\\\"\\\\s*:");
 var seen = new System.Collections.Generic.List<string>();
 foreach (System.Text.RegularExpressions.Match key in keys) { if (seen.Contains(key.Groups[1].Value)) { result["reason"] = "duplicate_field"; return result.ToString(Newtonsoft.Json.Formatting.None); } seen.Add(key.Groups[1].Value); }
 try {
 var obj = JObject.Parse(raw);
 if ((string)obj["jsonrpc"] != "2.0" || obj.Properties().Any(x => !(new [] { "jsonrpc", "id", "method", "params" }).Contains(x.Name))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+result["paramsType"] = obj["params"] == null ? "absent" : obj["params"].Type.ToString();
 var method = (string)obj["method"]; result["method"] = (new [] { "initialize", "notifications/initialized", "tools/list", "tools/call", "ping" }).Contains(method) ? method : "unsupported";
+var protocolParams = obj["params"] as JObject;
+if (protocolParams != null) {
+ result["protocolMetaPresent"] = protocolParams["_meta"] != null;
+ if (protocolParams["_meta"] != null) {
+  if (protocolParams["_meta"].Type != JTokenType.Object) { result["reason"] = "invalid_protocol_metadata"; return result.ToString(Newtonsoft.Json.Formatting.None); }
+  protocolParams.Remove("_meta");
+ }
+ if (method == "tools/list" && protocolParams["cursor"] != null && protocolParams["cursor"].Type == JTokenType.Null) { protocolParams.Remove("cursor"); }
+}
 if (method == "notifications/initialized") {
- if (obj["id"] != null || (obj["params"] != null && (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+ if (obj["id"] != null || (obj["params"] != null && obj["params"].Type != JTokenType.Null && (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0))) { return result.ToString(Newtonsoft.Json.Formatting.None); }
 } else {
  if (obj["id"] == null || (obj["id"].Type != JTokenType.Integer && obj["id"].Type != JTokenType.String)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
  if (method == "initialize") {
@@ -57,7 +75,7 @@ if (method == "notifications/initialized") {
   if (a != null) { var pv = (string)a["protocolVersion"]; result["requestedProtocol"] = System.Text.RegularExpressions.Regex.IsMatch(pv ?? "", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$") ? pv : "other"; }
   if (a == null || (a["protocolVersion"] == null || a["protocolVersion"].Type != JTokenType.String) || a["clientInfo"] == null || a["capabilities"] == null || a.Properties().Any(x => !(new [] { "protocolVersion", "capabilities", "clientInfo" }).Contains(x.Name))) { result["reason"] = "invalid_initialize"; return result.ToString(Newtonsoft.Json.Formatting.None); }
  } else if (method == "tools/list" || method == "ping") {
-  if (obj["params"] != null && (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
+  if (obj["params"] != null && obj["params"].Type != JTokenType.Null && (obj["params"].Type != JTokenType.Object || ((JObject)obj["params"]).Count != 0)) { return result.ToString(Newtonsoft.Json.Formatting.None); }
  } else if (method == "tools/call") {
   var a = obj["params"] as JObject;
   if (a == null || a.Count != 2 || a["name"] == null || a["arguments"] == null) { return result.ToString(Newtonsoft.Json.Formatting.None); }
@@ -87,13 +105,16 @@ ch=node(i,'choose');wh=node(ch,'when',{'condition':'@(context.Request.Headers.Co
 node(wh,'cache-lookup-value',{'key':'@("mcp-session:" + context.Request.Headers.GetValueOrDefault("Mcp-Session-Id", ""))','variable-name':'storedOwner'})
 ch2=node(wh,'choose');bad=node(ch2,'when',{'condition':'@(!context.Variables.ContainsKey("storedOwner") || (string)context.Variables["storedOwner"] != (string)context.Variables["sessionOwner"])'})
 node(bad,'set-variable',{'name':'decisionJson','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="session_mismatch"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
-# Enforce sessions on every post-initialize request.
-ch=node(i,'choose');bad=node(ch,'when',{'condition':'@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] == "allow" && (string)JObject.Parse((string)context.Variables["decisionJson"])["method"] != "initialize" && !context.Request.Headers.ContainsKey("Mcp-Session-Id"))'})
+# Native APIM frontend is stateless when initialize returns no session header.
+# Validate any supplied session against its verified owner; every request still validates JWT.
+ch=node(i,'choose');bad=node(ch,'when',{'condition':'@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] == "allow" && (string)JObject.Parse((string)context.Variables["decisionJson"])["method"] != "initialize" && context.Request.Headers.ContainsKey("Mcp-Session-Id") && context.Request.Headers.GetValueOrDefault("Mcp-Session-Id", "") == "")'})
 node(bad,'set-variable',{'name':'decisionJson','value':'@{ var e = JObject.Parse((string)context.Variables["decisionJson"]); e["decision"]="deny"; e["reason"]="missing_session"; e["branch"]="deny_pre_forward"; return e.ToString(Newtonsoft.Json.Formatting.None); }'})
 t=node(i,'trace',{'source':'mcp-pilot','severity':'information'});node(t,'message',text='mcp.decision');node(t,'metadata',{'name':'audit','value':'@((string)context.Variables["decisionJson"])'})
 c=node(i,'choose');w=node(c,'when',{'condition':'@((string)JObject.Parse((string)context.Variables["decisionJson"])["decision"] != "allow")'});ret(w,403,'Forbidden','{"error":"mcp_policy_denied"}')
+# Protocol metadata never affects action authorization and is not sent to the vendor.
+node(i,'set-body',text='@{ var o=JObject.Parse((string)context.Variables["raw"]); var p=o["params"] as JObject; if (p != null) { p.Remove("_meta"); if ((string)o["method"] == "tools/list" && p["cursor"] != null && p["cursor"].Type == JTokenType.Null) { p.Remove("cursor"); } } return o.ToString(Newtonsoft.Json.Formatting.None); }')
 node(i,'set-header',{'name':'Authorization','exists-action':'delete'});node(i,'set-header',{'name':'Cookie','exists-action':'delete'});node(i,'set-header',{'name':'x-mcp-case-ref','exists-action':'delete'})
-node(i,'set-backend-service',{'base-url':'https://huggingface.co'})
+node(i,'set-backend-service',{'backend-id':'hf-ptc'})
 node(i,'rewrite-uri',{'template':'/mcp','copy-unmatched-params':'false'})
 q=node(i,'set-query-parameter',{'name':'bouquet','exists-action':'override'});node(q,'value',text='ptc')
 b=node(p,'backend');node(b,'forward-request',{'buffer-response':'false','timeout':'60'})

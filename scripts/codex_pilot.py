@@ -13,7 +13,7 @@ def toml_value(value):
 def settings(server,url,client_id,api_app_id,case_ref=None,bearer_env=None):
     spec={'url':url,'auth':'oauth','oauth_resource':'api://'+api_app_id,'oauth':{'client_id':client_id,'callback_port':8400,'callback_url':'http://localhost:8400/callback'},
         'scopes':['api://'+api_app_id+'/Mcp.Invoke'],'enabled_tools':['hf_repo_info','hf_models_search'],
-        'startup_timeout_sec':60,'tool_timeout_sec':60}
+        'required':True,'startup_timeout_sec':60,'tool_timeout_sec':60}
     if bearer_env:
         spec.pop('oauth',None);spec.pop('oauth_resource',None);spec.pop('scopes',None)
         spec['bearer_token_env_var']=bearer_env
@@ -52,7 +52,7 @@ def main():
         if event.get('type')=='item.completed':
             item=event.get('item',{})
             if item.get('type')=='mcp_tool_call':items.append(item)
-            elif item.get('type') not in ['reasoning','agent_message']:other_tools.append(item.get('type','unknown'))
+            elif item.get('type') not in ['reasoning','agent_message','error']:other_tools.append(item.get('type','unknown'))
     expected_call=len(items)==1 and items[0].get('server')==server and items[0].get('tool')==tool and not other_tools
     summary={'case':a.case,'user_alias':a.user,'client':'Codex CLI','server':server,'client_case_ref':ref,'started_utc':started,'finished_utc':finished,'exit_code':r.returncode,'tool':tool,'mcp_call_count':len(items),'other_tool_events':other_tools,'status':'PENDING_GATEWAY_RECONCILIATION' if expected_call else 'NOT_INVOKED_OR_AMBIGUOUS','link_confidence':'operator-correlated nonce; not an attested agent identity','client_evidence':events.name}
     (out/(a.case+'.json')).write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary,indent=2))

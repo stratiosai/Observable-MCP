@@ -98,3 +98,5 @@ Reader sign-in/MFA. The helper then executes C1 and C2 once each. Repeat with
 Analyst for C3/C4. Preserve all failed attempts; no case is automatically accepted.
 
 For transport debugging, `pkce_codex.py --interactive` retains the token only in RAM until exit or expiry. An explicit `retry` records a fresh numbered case attempt; it never overwrites previous evidence. `exit` ends the helper. Business attempts still require independent reconciliation.
+
+Verified live compatibility: set `required = true` so Codex waits for the server. The native APIM server needs a named backend and an endpoint keyed `mcp`; `message` created an empty API-backed server on the tested stamp. Protocol `_meta` is stripped separately from exact business arguments. `--reuse-session` uses existing browser approval but rejects any token with the wrong OID, role, tenant, scope or audience. No case is accepted from sign-in alone.

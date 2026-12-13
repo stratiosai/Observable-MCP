@@ -1,51 +1,49 @@
-# Execution status - partial live deployment, no business proof yet
+# Personal four-call proof verified; cleanup in progress
 
-The owner changed the lab target to an existing personal Azure subscription.
-Portal/CLI identity, Enabled subscription, Owner access and tenant administration
-were verified. Only a new disposable lab resource group has been used.
+The personal Azure lab completed the four actual Codex business calls with two
+separate delegated Entra users. The accepted window contains exactly three
+allows and one denial under one policy digest. Reader overview and Analyst
+overview returned the same public GPT-2 fixture. Analyst search returned two
+models. Reader search returned HTTP 403 with missing_analyst before forwarding.
 
-Deployed: one APIM Developer unit, workspace-based Application Insights, a
-pay-as-you-go Log Analytics workspace, APIM logger, terminal global deny guard,
-native remote MCP API, protected-resource metadata API, JWT/action/session policy,
-API diagnostics and GatewayLogs export. Both Terraform roots returned zero drift.
-Native policy was first accepted through ARM, then reconciled into its own
-Terraform state; a subsequent Terraform update/read-back verified repeatability.
+Client JSONL, signed-identity decision traces, transport traces and resource
+GatewayLogs join by gateway-generated request ID and an operator case reference.
+All three allows have backend HTTP 200 plus valid MCP client results. The denial
+has no backend response and follows the deployed terminal return branch. The
+case reference is correlation metadata, not an attested agent identity. Vendor
+calls are anonymous public-data calls; vendor-side per-user ACL attribution is
+not proven. Private identity mappings and telemetry remain outside Git.
 
-Actual deployment corrections are preserved privately: global policies cannot
-use base elements; this live preview requires an endpoints object keyed by
-message rather than the array in the documentation; rawxml C# quote and line
-ending serialization must match the service. Code reflects the working shapes.
+Actual compatibility corrections are in source. The live native MCP API requires
+an APIM backend resource referenced by backendId and endpoints keyed mcp. The
+documented serviceUrl/transportType shape produced an empty API-backed server.
+The API's stateless frontend initially advertised no session ID; every request
+still validates JWT and any supplied session must match its recorded owner.
+Protocol _meta is ignored for authorization and stripped before forwarding.
+JSON comment checks exclude quoted strings, so metadata URLs work. Optional GET
+stream listening and DELETE return 405. Business arguments remain exact and
+only the two approved public GPT-2 tools can execute.
 
-Live N01 check: missing credential returned HTTP 401 with the expected OAuth
-metadata challenge and a gateway-generated request ID. Metadata resolves to the
-correct resource. This proves that authentication failure path, not per-user
-roles, successful forwarding or the four Codex business cases. AppTraces and AppRequests have been independently queried; the error trace
-request ID matches the live HTTP response. Gateway resource logs are now independently observed and 12 Reader startup decisions join by gateway request ID. Allowed/denied business-call reconciliation remains pending. Native initialize rows show HTTP 200 with no backend response fields; this does not prove vendor forwarding.
+Native Codex OAuth token exchange encountered an Entra resource-indicator
+mismatch. The demonstrated workaround uses delegated Entra authorization code
+with PKCE, the same public client/scope, expected OID/role checks and RAM-only
+bearer environment transport to actual Codex CLI calls. Native Codex OAuth
+interoperability is not claimed. Existing Reader browser approval was reused;
+Analyst completed the required Authenticator registration. No tenant protection
+was disabled. Both RAM-only helper processes exited after the proof.
 
-Two distinct disposable member users have direct Reader/Analyst assignments;
-read-back confirms zero assigned licenses. Principal-specific delegated consent
-is restricted to the pilot API/client. The Reader delegated sign-in succeeded. Gateway traces independently show the expected Reader OID/role on allowed initialize requests. Analyst sign-in is pending. Both first Reader case attempts stopped before a business tool call: initialized notifications were denied as missing_session. Direct vendor initialization returns a session header; new gateway diagnostics record header presence and requested protocol, never the session identifier. Session transport interoperability is under investigation. No C1/C2 pass is claimed. Native Codex OAuth
-token exchange hit an Entra resource-indicator incompatibility; the direct PKCE
-helper uses the same public client and RAM-only bearer environment transport for
-actual Codex calls. Native OAuth interoperability stays explicitly blocked. Private credentials/mappings remain outside Git.
+The API requires direct app-role assignment. Two principal-specific consent
+grants and one app-wide Mcp.Invoke grant were observed at cleanup review; all
+three belong solely to the disposable lab client/resource and are slated for
+revocation. No test user received Azure management RBAC or a paid license.
 
-The owner approved the current public Hugging Face PTC equivalents hf_repo_info
-and hf_models_search for GPT-2 and a search limit of two. Both direct vendor
-smoke checks passed, independently of Azure. Those are not C1/C4 passes.
+The foundation used one APIM Developer unit and tiny pay-as-you-go logs with
+0.1 GB daily caps. No new seats, model deployment, Sentinel, network appliance,
+or paid client was purchased. Retail estimates are documented separately;
+settled Azure charges may arrive after resource deletion.
 
-Local checks: 18 contract, structural, target and cleanup-guard tests; both roots
-validate; a clean-directory backend-free replay passed. Structural/model tests
-are not native policy runtime tests. The case runner replaces the MCP map only
-for its invocation, avoiding a legacy transport setting without editing global
-configuration, and records actual calls for subsequent gateway reconciliation.
-
-M0/M1 complete for this personal phase; M2 source built and native compilation
-verified; M3 assignments/callback and Reader gateway identity verified; Analyst session pending;
-M4 resources and authentication-error trace/request feeds verified; M5 runtime user and
-session checks pending; M6 C1-C4 pending; M7-M9 pending; M10 progress report and
-replay exist. P1-P4 have not passed. Cleanup remains pending after evidence export.
-
-Azure auto-created a lab notification group beside Insights. An optional Failure
-Anomalies alert-rule deployment failed because AlertsManagement was unregistered;
-that unused feature was not enabled. Include owned auto-created dependencies in
-cleanup and preserve unrelated subscription resources and the owner account.
+18 local structural/contract checks pass; live acceptance here is supported by
+the independently joined four-call evidence, not those offline tests.
+M7-M9, the full negative/revocation matrix, five-client/two-subscription proof,
+Sentinel incidents and corporate replay remain unexecuted. Full P1-P4 acceptance
+is not claimed. The PDF provides fresh-binding corporate build instructions.

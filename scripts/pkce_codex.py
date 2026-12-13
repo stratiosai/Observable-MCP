@@ -20,7 +20,7 @@ def precheck_claims(token,expected_user,api_id,tenant,role):
     return claims
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--identity-map',required=True);parser.add_argument('--user',choices=['reader','analyst'],required=True);parser.add_argument('--gateway-url',required=True);parser.add_argument('--output-dir',required=True);parser.add_argument('--login-only',action='store_true');parser.add_argument('--interactive',action='store_true',help='Keep token only in RAM for explicit case retries until exit/expiry');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--identity-map',required=True);parser.add_argument('--user',choices=['reader','analyst'],required=True);parser.add_argument('--gateway-url',required=True);parser.add_argument('--output-dir',required=True);parser.add_argument('--login-only',action='store_true');parser.add_argument('--reuse-session',action='store_true',help='Reuse an existing approved browser session; expected OID/role checks remain mandatory');parser.add_argument('--interactive',action='store_true',help='Keep token only in RAM for explicit case retries until exit/expiry');args=parser.parse_args()
     mapping=json.loads(pathlib.Path(args.identity_map).read_text());tenant=guid(mapping['tenant']);client=guid(mapping['client']['appId']);api=guid(mapping['api']['appId']);user=next(u for u in mapping['users'] if u['alias']==args.user)
     target=urllib.parse.urlsplit(args.gateway_url)
     expected_host=mapping['prefix']+'-apim.azure-api.net'
@@ -39,7 +39,7 @@ def main():
             else:result['error']='missing_authorization_code'
             self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b'<h2>Sign-in received.</h2><p>Return to the assistant. Do not copy the callback URL.</p>')
     server=http.server.HTTPServer(('127.0.0.1',8400),Handler);server.timeout=1
-    params={'client_id':client,'response_type':'code','redirect_uri':redirect,'response_mode':'query','scope':'api://'+api+'/Mcp.Invoke','code_challenge':challenge(verifier),'code_challenge_method':'S256','state':state,'prompt':'login','login_hint':user['upn']}
+    params={'client_id':client,'response_type':'code','redirect_uri':redirect,'response_mode':'query','scope':'api://'+api+'/Mcp.Invoke','code_challenge':challenge(verifier),'code_challenge_method':'S256','state':state,'prompt':'none' if args.reuse_session else 'login','login_hint':user['upn']}
     url='https://login.microsoftonline.com/'+tenant+'/oauth2/v2.0/authorize?'+urllib.parse.urlencode(params)
     authfile=out/'authorization-url.txt';authfile.write_text(url);os.chmod(authfile,0o600)
     print('Private authorization URL saved. Waiting for the designated '+args.user+' sign-in; no password or callback code is logged.',flush=True)

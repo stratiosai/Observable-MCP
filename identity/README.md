@@ -1,8 +1,8 @@
 # Identity setup and verification runbook
 
-The personal lab has two member users, API/client registrations and direct role
-assignments created and read back. Fresh delegated-user test sessions remain
-pending. Repeat these steps with new identities for a corporate replay. Always
+The personal lab verified two distinct delegated users, API/client registrations
+and direct role assignments in real gateway decisions. The disposable identities
+were then removed after the captured proof. Repeat these steps with new identities for a corporate replay. Always
 work in the verified target tenant, not a cached CLI default.
 
 1. Entra admin center > Identity > Applications > App registrations > New

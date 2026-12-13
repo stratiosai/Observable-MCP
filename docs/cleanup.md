@@ -41,3 +41,5 @@ export. Do not delete existing project groups or the owner's recovery identity.
    exposure and the next cost review after billing data settles. Retain approved
    evidence separately from private credentials and state. A subscription is
    not part of the disposable teardown unless the owner separately requests it.
+
+Directory cleanup is reproducible with `identity/cleanup.py`. Review first using `--identity-map <private-map> --output <new-private-review.json>`, then use a different evidence output with `--apply`. The script validates the tenant, six created object IDs, names/app IDs and the lab-only scope/resource of every consent grant. It revokes those grants, removes only the two lab service principals, two apps and two testers, and verifies active-directory absence. It does not purge Entra recovery records.

@@ -66,6 +66,13 @@ locals {
     policy_version      = "ptc-p1-${substr(filesha256("${path.module}/../../../policy/mcp.xml.tftpl"), 0, 12)}"
   }
 }
+resource "azurerm_api_management_backend" "hf" {
+  name                = "hf-ptc"
+  resource_group_name = var.resource_group_name
+  api_management_name = var.gateway_name
+  protocol            = "http"
+  url                 = "https://huggingface.co"
+}
 resource "azapi_resource" "mcp" {
   type      = "Microsoft.ApiManagement/service/apis@2025-09-01-preview"
   name      = "hf-lab"
@@ -76,11 +83,10 @@ resource "azapi_resource" "mcp" {
       path                 = "hf-lab"
       displayName          = "Public Hugging Face PTC pilot"
       protocols            = ["https"]
-      serviceUrl           = "https://huggingface.co"
+      backendId            = azurerm_api_management_backend.hf.name
       subscriptionRequired = false
       mcpProperties = {
-        transportType = "streamable"
-        endpoints     = { message = { uriTemplate = "/mcp" } }
+        endpoints = { mcp = { uriTemplate = "/mcp" } }
       }
     }
   }
