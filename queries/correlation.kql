@@ -1,0 +1,32 @@
+// TEMPLATE: substitute target IDs and validate live schema before use.
+let subA = "<subscription-a>";
+let subB = "<subscription-b>";
+let D = AppTraces
+| where TimeGenerated >= ago(30m)
+| extend e = parse_json(tostring(Properties["audit"]))
+| where tostring(e.schema) == "mcp.lab.v1" and tostring(e.stage) == "decision"
+| where tostring(e.runId) == "<run-id>" and tostring(e.serverKey) == "hf-lab"
+| where tostring(e.principalType) == "user" and tostring(e.method) == "tools/call"
+| extend EntraTenantId=tostring(e.tid), UserObjectId=tostring(e.userOid),
+    Gateway=tostring(e.gatewayResourceId), Sub=tostring(e.gatewaySub),
+    Surface=tostring(e.surface), RequestId=tostring(e.requestId),
+    Action=tostring(e.action), Decision=tostring(e.decision), Reason=tostring(e.reason)
+| where EntraTenantId == "<lab-tenant>" and isnotempty(UserObjectId)
+    and isnotempty(RequestId) and subA != subB
+| where (Sub == subA and Gateway =~ "<apim-a-resource-id>"
+         and _ResourceId =~ "<app-insights-a-resource-id>")
+     or (Sub == subB and Gateway =~ "<apim-b-resource-id>"
+         and _ResourceId =~ "<app-insights-b-resource-id>")
+| summarize arg_max(TimeGenerated, *) by Gateway, RequestId;
+D
+| summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+    TeamsPath=countif(Sub == subA and Surface == "Studio"
+        and Action == "repo.overview" and Decision == "allow"),
+    FoundryPath=countif(Sub == subB and Surface == "Foundry"
+        and Action == "repo.overview" and Decision == "allow"),
+    BlockedSearch=countif(Sub == subA and Surface == "Codex"
+        and Action == "repo.search" and Decision == "deny" and Reason == "missing_analyst"),
+    RequestKeys=make_set(strcat(Gateway,"|",RequestId),100)
+    by EntraTenantId, UserObjectId
+| where TeamsPath > 0 and FoundryPath > 0 and BlockedSearch > 0
+| extend TimeGenerated=LastSeen

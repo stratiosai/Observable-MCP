@@ -1,0 +1,12 @@
+<policies>
+  <inbound>
+    <return-response>
+      <set-status code="403" reason="Pilot route not enabled" />
+      <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+      <set-body>{"error":"pilot_not_enabled"}</set-body>
+    </return-response>
+  </inbound>
+  <backend><base /></backend>
+  <outbound><base /></outbound>
+  <on-error><base /></on-error>
+</policies>

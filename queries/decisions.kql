@@ -1,0 +1,16 @@
+// TEMPLATE: substitute target IDs and validate live schema before use.
+AppTraces
+| where TimeGenerated >= ago(2h)
+| where _ResourceId =~ "<app-insights-a-resource-id>"
+| extend e = parse_json(tostring(Properties["audit"]))
+| where tostring(e.schema) == "mcp.lab.v1" and tostring(e.stage) == "decision"
+| where tostring(e.tid) == "<lab-tenant>" and tostring(e.runId) == "<run-id>"
+| where tostring(e.gatewayResourceId) =~ "<apim-a-resource-id>"
+| where tostring(e.serverKey) == "hf-lab" and tostring(e.method) == "tools/call"
+| project TimeGenerated, User=tostring(e.userOid), Client=tostring(e.clientId),
+    Surface=tostring(e.surface), Roles=e.roles, Tool=tostring(e.tool),
+    Action=tostring(e.action), Required=tostring(e.requiredRole),
+    Matched=tostring(e.matchedRole), Decision=tostring(e.decision),
+    Reason=tostring(e.reason), Branch=tostring(e.branch), Policy=tostring(e.policyVersion),
+    Gateway=tostring(e.gatewayResourceId), Request=tostring(e.requestId)
+| order by TimeGenerated asc

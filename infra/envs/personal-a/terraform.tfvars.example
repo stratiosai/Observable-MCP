@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (ignored) and fill from the verified target.
+# This root provisions only the closed foundation, not the finished MCP route.
+tenant_id       = "00000000-0000-0000-0000-000000000000"
+subscription_id = "00000000-0000-0000-0000-000000000000"
+prefix          = "mcp-replace-me"
+location        = "eastus"
+publisher_email = "operator@example.invalid"
+expires_utc     = "2026-12-14T00:00:00Z"

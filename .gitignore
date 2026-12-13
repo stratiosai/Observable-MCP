@@ -1,0 +1,15 @@
+runs/
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+__pycache__/
+.venv/
+output/
+tmp/
+*.log
+crash.*
+
+# Original user-provided plan stays local; publish the sanitized runbook.
+plans.md
