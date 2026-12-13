@@ -118,7 +118,7 @@ def main():
   story.append(Paragraph('<link href="'+url+'" color="#0b7a85">'+escape(url)+'</link>',styles['SmallText']))
  page();head(9,'Evidence index for this partial run')
  table([['Step','Observed evidence','Boundary'],['M00-S03','Portal/CLI match; subscription and role read-back','Personal tenant only'],['M02-S01','tests/; both roots validate; clean-replay.json','Offline/structural checks, not Azure policy execution'],['M03-S01','identity-verification.json: both roles, distinct users, assignment required','Live directory read-back; user OAuth pending'],['M04-S01','foundation-plan digest; foundation-apply.txt and live provisioning state','Foundation + route deployed; both roots show zero drift'],['M05-S01','hf-schema-ptc.json; vendor-smoke.json V1/V2','Direct vendor overview=1; search=2; not through gateway'],['M10-S01','Rendered PDF; replay.zip integrity and clean-directory replay','Partial handoff only; no P1 acceptance']],[80,260,160])
- para('Private run evidence is retained under runs/<run-id>/evidence/. steps.csv compilation timestamps are explicitly labeled; original service logs preserve original action times. No gateway business request ID exists yet because C1-C4 have not run. The live missing-token check returned 401 with the expected OAuth challenge; receipt in the evidence feeds remains under verification.')
+ para('Private run evidence is retained under runs/<run-id>/evidence/. steps.csv compilation timestamps are explicitly labeled; original service logs preserve original action times. No gateway business request ID exists yet because C1-C4 have not run. The live missing-token check returned 401 with the expected OAuth challenge; real AppTraces and AppRequests have been independently queried; successful/denied business-call reconciliation remains pending.')
  para('The source ZIP contains templates, scripts, tests, pinned schemas, a sanitized plan and SOURCE_MANIFEST.csv. It excludes private run data, tokens, passwords, real variable files, Terraform state and saved binary plans. SHA256SUMS covers the final local PDF and ZIP.')
  para('Open acceptance items: actual delegated Codex sign-ins; session and negative checks; four case reconciliation; independent reviewer verdict; final teardown and cost read-back. Later corporate, five-client, Sentinel and vendor-ACL claims require their own evidence.')
  def footer(canvas,doc):
@@ -126,7 +126,7 @@ def main():
  pdf=out/'pdf/evidence-report.pdf';SimpleDocTemplate(str(pdf),pagesize=(612,792),rightMargin=50,leftMargin=50,topMargin=42,bottomMargin=52,title='Observable MCP - team build guide').build(story,onFirstPage=footer,onLaterPages=footer)
  # Use a strict source allowlist. Never archive private runs, variable files or state.
  files=[]
- for root in ['README.md','.gitignore','requirements-report.txt','docs','fixtures','identity','infra','policy','queries','scripts','tests']:
+ for root in ['README.md','.gitignore','.gitattributes','requirements-report.txt','docs','fixtures','identity','infra','policy','queries','scripts','tests']:
   path=ROOT/root
   for f in ([path] if path.is_file() else sorted(path.rglob('*'))):
    if not f.is_file() or any(x in f.parts for x in ['.terraform','__pycache__']):continue
