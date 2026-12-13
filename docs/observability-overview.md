@@ -1,16 +1,17 @@
-# Who used the agent's tool?
-## One third-party MCP server, three ways to use it
-Hugging Face hosts the third-party Model Context Protocol (MCP) server that supplies the model lookup and search tools. The Codex desktop app, a Microsoft Foundry agent and a Copilot Studio agent each connect to a separate HTTPS route published by Azure API Management (APIM). Azure is where the organization controls and observes access. Hugging Face is where an approved tool operation runs.
+# MCP pilot architecture overview
+## Can we trace an agent’s tool call back to the person who asked?
+We tested whether a security analyst could answer four questions after an employee used an AI agent. Who was signed in? Which tool did the agent call? When did it run? Why did the gateway allow or deny it?
 
-An employee asks an agent for the license of a known public AI model. Moments later, the same employee asks it to search the model catalog. The first request is within the employee's Reader role. The second requires Analyst. If both actions appear in the same chat, how can a reviewer tell which permission the system actually enforced?
+### One Reader makes two requests in each client
+First, the user asked for the license of GPT-2, a known public model. A Reader was allowed to look it up. Next, the same user asked to search the model catalog for GPT-2. Search required the Analyst role. We ran that pair in Copilot Studio, Microsoft Foundry and the Codex desktop app. Each client reached the same third-party Hugging Face Model Context Protocol (MCP) server through its own Azure API Management (APIM) route.
 
-The test used the same two Hugging Face operations through three clients. Copilot Studio returned GPT-2 details and then a visible permission error. Foundry returned details and then a generic tool error. The Codex desktop app returned details and then timed out. Behind those different experiences, Azure recorded the same distinction each time: the Reader lookup succeeded and the search stopped at the gateway.
+### What the employee saw
+All three clients returned the model details. On search, Copilot Studio showed a permission error, Foundry showed a generic tool error, and Codex timed out. Azure recorded the reason in all three cases. The caller held Reader, the tool required Analyst, and APIM blocked the search before it reached Hugging Face.
 
-### The business decision
-For a gateway-controlled tool, require a verified human identity, a named client and a policy decision for each action. Keep the chat or agent evidence with the gateway records. This lets a reviewer explain a failed action even when the app only reports a timeout.
+### How the analyst proved it
+In the recorded Studio run, the lookup succeeded at 21:13:28 UTC. Ten seconds later, the search was denied. Both gateway records carried the same signed user and client. Each call had its own request ID. In Defender, Sentinel incident 6 contained the denied request ID and the same Entra account. An analyst could follow that evidence back to the user, the search tool and the permission it required.
 
-### How to read the packet
-The three scenario guides show what the employee saw and what the SOC could verify. The Stryker replay specification names the owners, licenses and admin-center settings for a new tenant. Each guide can be used offline. The source and deployment commands are in [stratiosai/Observable-MCP](https://github.com/stratiosai/Observable-MCP).
+The Studio recording and saved connection identified the agent used in that conversation. The audit search in Purview returned no matching interaction for the measured window. Page 2 shows the architecture, page 3 lists the licenses and roles, and page 4 walks through the actual identifiers.
 
 ## How the request and evidence travel
 ![Verified request and evidence paths](../assets/three-client-mcp-verified.png)
