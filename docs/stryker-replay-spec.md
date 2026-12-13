@@ -1,5 +1,7 @@
 # Stryker replay specification
 
+Start with the [tenant setup and evidence guide](tenant-setup-and-evidence.md) for the admin-center paths, license settings, delegated responsibilities and worked acceptance query. The [architecture overview](observability-overview.md) introduces the business problem and the evidence each team can provide.
+
 ## Outcome and handoffs
 
 Reproduce the Stratios proof in a Stryker-owned test boundary. A person uses a named tool through Foundry, Copilot Studio or the local Codex app. For each client the team should be able to follow one signed Reader from the interaction to an allowed repository lookup, a denied model search and the underlying security record. Stryker configuration and licensing require verification by its owners.

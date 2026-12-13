@@ -123,4 +123,6 @@ The report includes the reviewed [architecture image](assets/architecture-tested
 
 ## Enterprise replay
 
+Start with [the leadership overview](docs/observability-overview.md), then use [the tenant setup and evidence guide](docs/tenant-setup-and-evidence.md) for admin-center settings, licensing, least-privilege handoffs and deployment order.
+
 The [Stryker replay specification](docs/stryker-replay-spec.md) describes observed platform state, target bindings, least-privilege handoffs and proof requirements.
