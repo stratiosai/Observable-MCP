@@ -65,3 +65,34 @@ PKCE, callback, scope, client and resource parameters. Let the owner enter the
 private temporary credential and complete MFA; never paste a callback code into
 chat. Confirm CLI completion and then the signed gateway OID before claiming
 identity success.
+
+## Supported transport workaround used for the proof
+
+The installed CLI appends the explicit resource indicator alongside the gateway
+resource and does not repair the token-exchange resource. Keep the native Codex
+OAuth path marked blocked; do not describe that path as interoperable with Entra.
+
+`scripts/pkce_codex.py` performs the same delegated authorization-code + PKCE
+flow directly with Entra, using the existing public client and the exact scope.
+It forces the designated disposable identity and checks that identity/role/scope
+as an early rejection check. The gateway remains the authority for JWT signature,
+issuer, audience, lifetime, user, client and permission validation.
+
+The helper keeps access tokens in RAM and passes them only in a child-process
+environment variable named by Codex's documented `bearer_token_env_var` option.
+It writes no token file, prints no password/code/token, and disables HTTP callback
+URL logging. The actual C1-C4 attempts still execute through the real Codex MCP
+client and must reconcile against gateway/transport/client evidence. This is a
+client-authentication configuration variance, not a protocol-harness substitute.
+
+Run one user at a time, with fresh private attempt directories:
+
+```sh
+python3 scripts/pkce_codex.py --user reader \
+  --identity-map <private-identity-map> --gateway-url <verified-native-url> \
+  --output-dir <private-reader-attempt>
+```
+
+Open the privately generated authorization URL and let the owner complete the
+Reader sign-in/MFA. The helper then executes C1 and C2 once each. Repeat with
+Analyst for C3/C4. Preserve all failed attempts; no case is automatically accepted.

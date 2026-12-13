@@ -24,14 +24,16 @@ and schema mapping still require independent query evidence.
 
 Two distinct disposable member users have direct Reader/Analyst assignments;
 read-back confirms zero assigned licenses. Principal-specific delegated consent
-is restricted to the pilot API/client. Actual Codex sign-ins and fresh-token OIDs
-are still pending. Private credentials/mappings remain outside Git.
+is restricted to the pilot API/client. Actual user sign-ins and fresh-token OIDs are still pending. Native Codex OAuth
+token exchange hit an Entra resource-indicator incompatibility; the direct PKCE
+helper uses the same public client and RAM-only bearer environment transport for
+actual Codex calls. Native OAuth interoperability stays explicitly blocked. Private credentials/mappings remain outside Git.
 
 The owner approved the current public Hugging Face PTC equivalents hf_repo_info
 and hf_models_search for GPT-2 and a search limit of two. Both direct vendor
 smoke checks passed, independently of Azure. Those are not C1/C4 passes.
 
-Local checks: 16 contract, structural, target and cleanup-guard tests; both roots
+Local checks: 18 contract, structural, target and cleanup-guard tests; both roots
 validate; a clean-directory backend-free replay passed. Structural/model tests
 are not native policy runtime tests. The case runner replaces the MCP map only
 for its invocation, avoiding a legacy transport setting without editing global
