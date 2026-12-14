@@ -71,6 +71,8 @@
       },
       "fullTraceMatchesAppInsightsOperationId": true,
       "auditToolName": "mcp_hf_lab.hf_repo_info",
+      "inferenceModel": "gpt-4.1-mini-2025-04-14",
+      "inferenceModelField": "CopilotEventData.ModelTransparencyDetails.ModelName",
       "inferenceTraceField": "CopilotEventData.TraceId",
       "inferenceConversationField": "CopilotEventData.ConversationId"
     }

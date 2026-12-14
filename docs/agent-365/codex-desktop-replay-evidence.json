@@ -1,6 +1,8 @@
 {
   "surface": "Native Codex desktop via the project stdio bridge",
   "sharedDelegatedCallerClientAndBridgeSession": true,
+  "bridgeCaseReferencePrefix": "a36eb19d",
+  "clientDisplayedModel": "GPT-6.1 Sol",
   "records": [
     {
       "utc": "2026-12-14T03:44:19.4109472Z",
