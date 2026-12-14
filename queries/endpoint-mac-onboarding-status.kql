@@ -1,0 +1,9 @@
+// Defender advanced hunting. This counts macOS records visible to the investigator.
+// Narrow to the approved device group through Defender RBAC before running.
+// A zero count describes the observation window and access scope.
+DeviceInfo
+| where Timestamp > ago(24h)
+| where OSPlatform =~ "macOS"
+| summarize arg_max(Timestamp, OnboardingStatus) by DeviceId
+| summarize Macs = count(), Onboarded = countif(OnboardingStatus =~ "Onboarded"),
+            LastSeenUtc = max(Timestamp)
