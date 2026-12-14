@@ -1,0 +1,80 @@
+{
+  "source": "Microsoft Purview Audit via Search-UnifiedAuditLog, Agent365 workload",
+  "auditSearchUtc": "2026-12-14T02:04:24.757408+00:00",
+  "windowStartUtc": "2026-12-14T01:34:00+00:00",
+  "windowEndUtc": "2026-12-14T02:03:00+00:00",
+  "maskedIdentifiers": true,
+  "auditJoin": "TraceId and ConversationId agree. InvokeAgent.OpId == ExecuteToolBySDK.ParentId. InvokeAgent.TargetAgentId == ExecuteToolBySDK.AgentId.",
+  "gatewayCorrelation": "Full caller object ID, tool and UTC timing agree. No shared per-call APIM request ID or App Insights span identifier was present in the compared audit fields.",
+  "records": [
+    {
+      "tool": "hf_repo_info",
+      "toolStartUtc": "2026-12-14T01:35:37Z",
+      "toolCompletionUtc": "2026-12-14T01:35:39Z",
+      "channel": "Copilot Studio Test Pane",
+      "agentName": "MCP Permission Lab",
+      "agentIdPrefix": "52575fb3",
+      "callerObjectIdPrefix": "969cd2fe",
+      "auditTraceIdPrefix": "c12ae532",
+      "conversationIdPrefix": "d675ba52",
+      "invokeOperationIdPrefix": "1ee11074",
+      "toolParentIdPrefix": "1ee11074",
+      "auditToolRequestIdPrefix": "b3201460",
+      "toolRowHasUserIdentity": false,
+      "auditOutcome": "Error",
+      "auditErrorMessage": "You\u2019re signed in, but access to this resource is blocked. Error details: Authorization \u00b7 403.",
+      "correspondingApimDecision": {
+        "gatewayRequestIdPrefix": "3ecec356",
+        "toolTimeUtc": "2026-12-14T01:35:39.0209924Z",
+        "reason": "invalid_arguments",
+        "role": "Mcp.Reader"
+      }
+    },
+    {
+      "tool": "hf_models_search",
+      "toolStartUtc": "2026-12-14T01:35:56Z",
+      "toolCompletionUtc": "2026-12-14T01:35:57Z",
+      "channel": "Copilot Studio Test Pane",
+      "agentName": "MCP Permission Lab",
+      "agentIdPrefix": "52575fb3",
+      "callerObjectIdPrefix": "969cd2fe",
+      "auditTraceIdPrefix": "0e037abd",
+      "conversationIdPrefix": "d675ba52",
+      "invokeOperationIdPrefix": "f06fcd10",
+      "toolParentIdPrefix": "f06fcd10",
+      "auditToolRequestIdPrefix": "3c5e3732",
+      "toolRowHasUserIdentity": false,
+      "auditOutcome": "Error",
+      "auditErrorMessage": "You\u2019re signed in, but access to this resource is blocked. Error details: Authorization \u00b7 403.",
+      "correspondingApimDecision": {
+        "gatewayRequestIdPrefix": "9f3e7f6f",
+        "toolTimeUtc": "2026-12-14T01:35:57.1108196Z",
+        "reason": "missing_analyst",
+        "role": "Mcp.Reader"
+      }
+    },
+    {
+      "tool": "hf_repo_info",
+      "toolStartUtc": "2026-12-14T01:37:01Z",
+      "toolCompletionUtc": "2026-12-14T01:37:02Z",
+      "channel": "Copilot Studio Test Pane",
+      "agentName": "MCP Permission Lab",
+      "agentIdPrefix": "52575fb3",
+      "callerObjectIdPrefix": "969cd2fe",
+      "auditTraceIdPrefix": "d2f0380f",
+      "conversationIdPrefix": "9c35da66",
+      "invokeOperationIdPrefix": "cbd96975",
+      "toolParentIdPrefix": "cbd96975",
+      "auditToolRequestIdPrefix": "60a74e1d",
+      "toolRowHasUserIdentity": false,
+      "auditOutcome": "no error",
+      "auditErrorMessage": null,
+      "correspondingApimDecision": {
+        "gatewayRequestIdPrefix": "6878045b",
+        "toolTimeUtc": "2026-12-14T01:37:02.0618586Z",
+        "reason": "allowed",
+        "role": "Mcp.Reader"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "source": "Azure Log Analytics joined AppTraces and AppRequests",
+  "route": "/hf-lab/mcp",
+  "client": "Local preview of the real deployed Microsoft Foundry agent, delegated Reader",
+  "records": [
+    {
+      "utc": "2026-12-14T01:59:34.9209263Z",
+      "tool": "hf_repo_info",
+      "http": 200,
+      "reason": "allowed",
+      "branch": "allow_pre_forward",
+      "role": "Mcp.Reader",
+      "requiredRole": "Mcp.Reader|Mcp.Analyst",
+      "callerObjectIdPrefix": "958e3399",
+      "gatewayRequestIdPrefix": "98dd2189",
+      "oauthClientIdPrefix": "43194124",
+      "caseReferencePrefix": "f0f425ce",
+      "appInsightsOperationIdPrefix": "acd19316",
+      "clientOutcome": "Foundry model post-tool throughput limit (429)"
+    },
+    {
+      "utc": "2026-12-14T01:59:52.1163318Z",
+      "tool": "hf_models_search",
+      "http": 403,
+      "reason": "missing_analyst",
+      "branch": "deny_pre_forward",
+      "role": "Mcp.Reader",
+      "requiredRole": "Mcp.Analyst",
+      "callerObjectIdPrefix": "958e3399",
+      "gatewayRequestIdPrefix": "226b2788",
+      "oauthClientIdPrefix": "43194124",
+      "caseReferencePrefix": "f0f425ce",
+      "appInsightsOperationIdPrefix": "cb7cb2d1",
+      "clientOutcome": "Foundry tool_user_error (400)"
+    }
+  ]
+}
