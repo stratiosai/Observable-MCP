@@ -1,0 +1,33 @@
+// Microsoft Defender advanced hunting. Set the UTC window from the APIM replay.
+// First check that the Microsoft 365 activity connector is collecting data.
+// Fill in the selected agent's ID from Agent 365 or the corresponding Audit event.
+let startUtc = ago(30m);
+let endUtc = now();
+let pilotAgentId = "<agent-id>";
+let activity = CloudAppEvents
+| where Timestamp between (startUtc .. endUtc)
+| where ActionType in ("InvokeAgent", "ExecuteToolBySDK", "ExecuteToolByGateway")
+| extend Event = RawEventData
+| extend AgentId = iff(ActionType == "InvokeAgent", tostring(Event.TargetAgentId), tostring(Event.AgentId)),
+         TraceId = tostring(Event.TraceId), ConversationId = tostring(Event.ConversationId),
+         OperationId = tostring(Event.OpId), ParentOperationId = tostring(Event.ParentId),
+         UserKey = tostring(Event.UserKey), ToolName = tostring(Event.ToolName),
+         ToolId = tostring(Event.ToolId), AuditRequestId = tostring(Event.RequestId)
+| where AgentId =~ pilotAgentId;
+let agentInvocations = activity
+| where ActionType == "InvokeAgent"
+| where isnotempty(TraceId) and isnotempty(ConversationId) and isnotempty(OperationId)
+| project AgentId, TraceId, ConversationId, InvocationOperationId = OperationId,
+          InvocationReportId = ReportId, InvocationAccountObjectId = AccountObjectId,
+          InvocationUserKey = UserKey;
+activity
+| where ActionType in ("ExecuteToolBySDK", "ExecuteToolByGateway")
+| where ToolName endswith "hf_repo_info" or ToolName endswith "hf_models_search"
+| project Timestamp, ActionType, AgentId, TraceId, ConversationId, ParentOperationId, ToolName,
+          ToolId, ToolReportId = ReportId, AuditRequestId
+| join kind=leftouter agentInvocations on AgentId, TraceId, ConversationId,
+    $left.ParentOperationId == $right.InvocationOperationId
+| project Timestamp, ActionType, AgentId, TraceId, ConversationId, ParentOperationId,
+          ToolName, ToolId, ToolReportId, AuditRequestId, InvocationReportId,
+          InvocationAccountObjectId, InvocationUserKey
+| order by Timestamp asc
