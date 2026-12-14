@@ -1,0 +1,55 @@
+{
+  "surface": "Native Codex desktop via the project stdio bridge",
+  "sharedDelegatedCallerClientAndBridgeSession": true,
+  "records": [
+    {
+      "utc": "2026-12-14T03:44:19.4109472Z",
+      "http": 200,
+      "clientResult": "Returned MIT license",
+      "operationIdPrefix": "8b7faadd",
+      "requestIdPrefix": "c3e9a574",
+      "actorObjectIdPrefix": "958e3399",
+      "clientIdPrefix": "6142321c",
+      "tool": "hf_repo_info",
+      "decision": "allow",
+      "reason": "allowed",
+      "branch": "allow_pre_forward",
+      "roles": [
+        "Mcp.Reader"
+      ],
+      "requiredRole": "Mcp.Reader|Mcp.Analyst"
+    },
+    {
+      "utc": "2026-12-14T03:45:47.6755595Z",
+      "http": 403,
+      "clientResult": "Timed out after 60 seconds",
+      "operationIdPrefix": "b3034b45",
+      "requestIdPrefix": "731b9070",
+      "actorObjectIdPrefix": "958e3399",
+      "clientIdPrefix": "6142321c",
+      "tool": "hf_models_search",
+      "decision": "deny",
+      "reason": "missing_analyst",
+      "branch": "deny_pre_forward",
+      "roles": [
+        "Mcp.Reader"
+      ],
+      "requiredRole": "Mcp.Analyst"
+    }
+  ],
+  "defenderForEndpoint": {
+    "windowUtc": [
+      "2026-12-14T03:43:30Z",
+      "2026-12-14T03:47:30Z"
+    ],
+    "deviceIdPrefix": "fff922cb",
+    "processEvents": 359,
+    "bridgeCommandMatches": 5,
+    "firstBridgeEventUtc": "2026-12-14T03:44:07.991Z",
+    "firstBridgeEventFileName": "python3.14",
+    "firstBridgeEventInitiator": "codex",
+    "networkEvents": 7,
+    "pilotApimHostnameMatches": 0,
+    "perCallJoin": "The bridge start is device and process evidence. The endpoint rows had no matching APIM hostname or per-call join."
+  }
+}
