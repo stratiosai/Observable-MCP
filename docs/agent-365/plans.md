@@ -72,6 +72,7 @@ Microsoft Graph confirmed both the Studio Reader and the existing Foundry/Codex 
 
 - [ ] Publish the sanitized queries and replay instructions to the repository.
 - [ ] Build the before-and-after PDF around the actual tool-call records, exposure by client and the fields that support each conclusion. Include the licenses, roles and Azure meters used.
-- [ ] Include an ImageGen capability matrix with the evidence each Microsoft service supplies and where individual-call attribution still has gaps. Use actual screen recordings for the optional video.
+- [ ] Include an ImageGen capability matrix with the evidence each Microsoft service supplies and where individual-call attribution still has gaps.
+- [ ] Capture three new live OBS walkthroughs, one each for Copilot Studio, Foundry and Codex desktop. In each video, show the prompts, outcomes and APIM decision rows, then inspect Agent 365 activity, Defender for Endpoint and Tooling Gateway coverage. Show logged fields and the join when one exists. For Foundry and Codex, show the direct APIM route and document the Tooling Gateway preview support boundary. Use captions to identify the screen, source and result.
 - [ ] Verify removal of the billable replay resources and include the proof in the packet.
 - [ ] Deliver the external-ready PDFs, matrix and available replay video to the two project recipients specified in the chat.
