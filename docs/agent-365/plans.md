@@ -67,3 +67,11 @@ The replay account returned `a365LoggingEnabled=true` and `a365Status=Enabled` t
 For Defender hunting of Agent 365 observability, connect Microsoft 365 to Defender for Cloud Apps and verify collection of Microsoft 365 activities. Run the [Tooling Gateway query](../../queries/agent365-tooling-gateway.kql) in the bounded Studio run window. Keep its `ReportId` and source payload. Check for a shared invocation or trace identifier before joining a Defender row to an APIM decision. Purview uses the `AIInvokeAgent`, `AIExecuteTool`, and `AIInferenceCall` record types for Agent 365 activity. [Foundry collection](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-agent-365-data-collection) · [Defender and Purview prerequisites](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/microsoft-opentelemetry#validate-data-is-flowing-in-product)
 
 Microsoft Graph confirmed both the Studio Reader and the existing Foundry/Codex Reader hold seats from the two free trials. One scoped Purview search verified unified auditing was enabled. All three Agent 365 record types returned zero rows in the 00:34–00:37 UTC December 14 window, which contained the initial Foundry consent request. Queries ran without warnings. The live tool-call audit test requires a new search window after delegated consent and invocation.
+
+## Delivery checklist
+
+- [ ] Publish the sanitized queries and replay instructions to the repository.
+- [ ] Build the before-and-after PDF around the actual tool-call records, exposure by client and the fields that support each conclusion. Include the licenses, roles and Azure meters used.
+- [ ] Include an ImageGen capability matrix with the evidence each Microsoft service supplies and where individual-call attribution still has gaps. Use actual screen recordings for the optional video.
+- [ ] Verify removal of the billable replay resources and include the proof in the packet.
+- [ ] Deliver the external-ready PDFs, matrix and available replay video to the two project recipients specified in the chat.
