@@ -36,3 +36,9 @@ Can a reviewer start with a denied third-party Hugging Face MCP search and ident
 ## Microsoft references
 
 [Foundry integration](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-365-integration) · [Studio telemetry](https://learn.microsoft.com/en-us/microsoft-agent-365/builder/observability) · [BYO support matrix and hunting](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server) · [Endpoint requirements](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents) · [Agent 365 licensing](https://www.microsoft.com/licensing/faqs/122) · [Original setup and evidence](../tenant-setup-and-evidence.md)
+
+## Queries prepared for the new run
+
+[Agent and tool execution](../../queries/agent365-execution.kql) · [Codex endpoint inventory](../../queries/endpoint-codex-profile.kql) · [Device network context](../../queries/endpoint-pilot-network.kql). Supply values from the new run. A blank filtered result can mean an identifier was absent or projected differently. Check the bounded source window before assigning that outcome to the workload. For gateway discovery, first filter CloudAppEvents to ExecuteToolByGateway and search RawEventData for the pilot tool or server as described by Microsoft. These queries await live validation.
+
+The Stratios marketplace displayed a 25-seat, one-month Microsoft 365 E5 trial at USD 0.00. Checkout required a payment method for identity verification; the trial had not been placed at the time of this checkpoint. The Agent 365 banner led to a separate billing-account and Microsoft Customer Agreement flow. Its price, trial eligibility and activation remain unverified. The Defender trials page showed Vulnerability Management and separate compliance trials. Those offers did not establish an Endpoint Plan 2 entitlement.

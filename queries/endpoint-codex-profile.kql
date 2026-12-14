@@ -1,0 +1,11 @@
+// Defender advanced hunting. Inventory only. Supply the device name from the pilot device page.
+let pilotDevice = "<onboarded-device-name>";
+AgentsInfo
+| where Platform == "LocalAgents" and Name contains "Codex"
+| extend Device=tostring(RawAgentInfo.localAgentMetadata.deviceName)
+| where Device =~ pilotDevice
+| summarize arg_max(Timestamp, *) by AgentId
+| where LifecycleStatus !in~ ("Deleted", "Uninstalled")
+| project Timestamp, Device, AgentId, Name, Version,
+          Account=tostring(RawAgentInfo.localAgentMetadata.accountName),
+          Process=tostring(RawAgentInfo.localAgentMetadata.relatedProcess)

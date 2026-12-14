@@ -1,0 +1,14 @@
+// Defender advanced hunting. Set the actual UTC run window and published agent ID.
+// Capture the first run's clock before invoking the tool. Preserve source rows privately.
+let fromUtc = ago(30m);
+let untilUtc = now();
+let pilotAgent = "<published-agent-id>";
+CloudAppEvents
+| where Timestamp between (fromUtc .. untilUtc)
+| where ActionType in ("InvokeAgent", "ExecuteToolBySDK", "ExecuteToolByGateway", "ExecuteToolByMCPServer")
+| where tostring(RawEventData.AgentId) =~ pilotAgent or tostring(RawEventData.TargetAgentId) =~ pilotAgent
+| project Timestamp, ActionType, ReportId, AccountObjectId,
+          AgentId=tostring(RawEventData.AgentId), TargetAgentId=tostring(RawEventData.TargetAgentId),
+          ConversationId=tostring(RawEventData.ConversationId), ToolId=tostring(RawEventData.ToolId),
+          ToolName=tostring(RawEventData.ToolName), RawEventData
+| order by Timestamp asc

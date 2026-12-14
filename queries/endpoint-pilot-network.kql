@@ -1,0 +1,12 @@
+// Defender advanced hunting. Supply the Defender device ID and actual pilot hostname.
+// For browser-origin evidence, use the client portal host; for Codex, use the gateway host.
+let pilotDevice = "<defender-device-id>";
+let pilotHost = "<pilot-hostname>";
+let fromUtc = ago(30m);
+let untilUtc = now();
+DeviceNetworkEvents
+| where Timestamp between (fromUtc .. untilUtc) and DeviceId == pilotDevice
+| where RemoteUrl =~ pilotHost or tostring(parse_url(RemoteUrl).Host) =~ pilotHost
+| project Timestamp, DeviceId, DeviceName, ReportId, ActionType, InitiatingProcessFileName,
+          InitiatingProcessAccountName, RemoteUrl, RemotePort
+| order by Timestamp asc
