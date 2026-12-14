@@ -60,7 +60,10 @@ def main():
             "--resource", "https://ai.azure.com", "--subscription", args.subscription,
             "--body", "@" + str(path), "-o", "json"
         ]))
-    print(json.dumps({"agent": agent.get("id"), "version": agent.get("version"),
+    # Creating an agent returns its latest version nested under versions.
+    # Creating a version directly returns the version at the top level.
+    latest = (agent.get("versions") or {}).get("latest") or {}
+    print(json.dumps({"agent": agent.get("id"), "version": agent.get("version") or latest.get("version"),
                       "connection": args.connection, "caseReference": case}, indent=2))
 
 

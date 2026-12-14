@@ -1,0 +1,12 @@
+// Defender advanced hunting. Use the exact UTC window of the approved Studio run.
+// Start with the gateway action type and the two declared tools. Review the
+// source payload before attempting to join it to the APIM decision.
+let startUtc = ago(30m);
+let endUtc = now();
+CloudAppEvents
+| where Timestamp between (startUtc .. endUtc)
+| where ActionType == "ExecuteToolByGateway"
+| extend Payload = tostring(RawEventData)
+| where Payload contains "hf_repo_info" or Payload contains "hf_models_search"
+| project Timestamp, ActionType, ReportId, AccountObjectId, RawEventData
+| order by Timestamp asc
