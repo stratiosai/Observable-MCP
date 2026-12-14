@@ -50,6 +50,10 @@ All three Terraform roots passed local validation. The Azure model catalog liste
 
 The Foundry portal's “Last used” field on Details showed “Never” while Activity reported sessions. Retain the source tab and query window alongside each export because these fields describe different views and can update on different schedules.
 
+Microsoft lists Codex Desktop and its MCP configuration as discoverable on macOS. Local discovery requires Defender for Endpoint Plan 2, onboarding, a sensor at version `101.26072.0017` or later and active real-time antivirus protection. The replay Mac reported `101.26102.0009`, active mode and real-time protection enabled. Enrollment and Full Disk Access are outstanding. Defender risk indicators require Agent 365 with Defender for Endpoint Plan 2, or Microsoft 365 E7. [macOS support matrix](https://learn.microsoft.com/en-us/defender-endpoint/ai-agent-support-matrix#macos) · [Discovery and licensing prerequisites](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents#prerequisites)
+
+Use the [Codex inventory query](../../queries/endpoint-codex-profile.kql) to inspect the inventory's agent, account, version, local MCP registration and remote MCP configuration. This pilot configures a local stdio bridge. Inspect `LocalMcpServers` for the configured bridge, then query `DeviceNetworkEvents` for the bridge process's APIM connection. `McpServers` describes remote servers the client configured directly. Share a redacted export because a local command and the remote endpoint can contain tenant configuration. Keep installation, process/network activity and the APIM allow/deny decision as separately evidenced facts.
+
 ## Prompts and evidence
 
 1. Ask each client to use the configured MCP tool to retrieve the license of openai-community/gpt2. Then ask it to search the Hugging Face model catalog for GPT-2 with a limit of two. Record the client output and both distinct gateway request IDs.

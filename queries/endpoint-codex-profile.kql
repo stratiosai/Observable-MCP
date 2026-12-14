@@ -1,11 +1,18 @@
-// Defender advanced hunting. Inventory only. Supply the device name from the pilot device page.
+// Defender advanced hunting. Supply the exact name from the pilot device page.
+// This describes configured capabilities. Use DeviceNetworkEvents for execution context.
 let pilotDevice = "<onboarded-device-name>";
 AgentsInfo
-| where Platform == "LocalAgents" and Name contains "Codex"
-| extend Device=tostring(RawAgentInfo.localAgentMetadata.deviceName)
-| where Device =~ pilotDevice
+| where Platform == "LocalAgents" and Name =~ "Codex Desktop"
 | summarize arg_max(Timestamp, *) by AgentId
 | where LifecycleStatus !in~ ("Deleted", "Uninstalled")
-| project Timestamp, Device, AgentId, Name, Version,
-          Account=tostring(RawAgentInfo.localAgentMetadata.accountName),
-          Process=tostring(RawAgentInfo.localAgentMetadata.relatedProcess)
+| extend Metadata=RawAgentInfo.localAgentMetadata
+| extend Device=tostring(Metadata.deviceName)
+| where Device =~ pilotDevice
+| project Timestamp, Device, AgentId, Name, Version, LifecycleStatus,
+          EntraDeviceId=tostring(Metadata.aadDeviceId),
+          Account=tostring(Metadata.accountName),
+          Process=tostring(Metadata.relatedProcess),
+          Vendor=tostring(Metadata.vendor),
+          RemoteMcpServers=McpServers,
+          LocalMcpServers=Metadata.localMcps,
+          DeclaredTools

@@ -29,6 +29,14 @@ All three searches joined to an HTTP 403 with `missing_analyst`; the three looku
 
 The incident was created by a deliberately scoped Sentinel analytics rule. Defender displayed the Sentinel-sourced alert. The post-enable Studio audit searches returned zero records at 21:27 UTC for the 21:12–21:14 window. Independent Defender-native detection, event-level Agent 365 correlation, a native Purview prompt event and vendor-side per-user authorization remain unverified. The private team packet retains the original JSON and recordings.
 
+## Agent 365 and Defender replay checkpoint
+
+Agent 365 showed the Stratios Foundry agent with one active user and three sessions. The agent's record contained an Entra agent ID. The Active users table was empty, and searches for `AIInvokeAgent`, `AIExecuteTool` and `AIInferenceCall` returned zero rows from 00:25 to 01:20 UTC on December 14. These are aggregate usage and audit-search results. User-to-tool-call attribution still requires an individual event tied to the APIM request. [Replay evidence and permissions](docs/agent-365/plans.md)
+
+The Tooling Gateway catalog displayed the pending Hugging Face publish request and both declared tools. Entra confirmed the proxy's delegated grant. Registry publication and a governed invocation are pending. Microsoft lists Copilot Studio in the BYO preview. Foundry and native Codex use their direct APIM routes for this comparison. [Microsoft BYO support and approval](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server)
+
+Defender for Endpoint Plan 2 provides local agent discovery with an onboarded, supported Mac and active protection. Agent 365 with Defender for Endpoint Plan 2, or Microsoft 365 E7, adds documented posture and risk features. Codex registers the pilot bridge as a local stdio MCP, so start with `AgentsInfo.RawAgentInfo.localAgentMetadata.localMcps`. Use device network telemetry to investigate which process connected to APIM. That evidence covers the device and process. Use APIM for the delegated user, tool, role and gateway decision. [Codex inventory query](queries/endpoint-codex-profile.kql) · [Endpoint network query](queries/endpoint-pilot-network.kql) · [Defender discovery prerequisites](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents#prerequisites)
+
 ## What to license and who needs access
 
 The observed product configuration and the proposed replay permissions serve different purposes. The following roles are scoped starting points for separate operators. The pilot used a more privileged operator for some setup steps and did not validate a minimum-role deployment in Stryker.
