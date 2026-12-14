@@ -6,9 +6,16 @@ let pilotAgent = "<published-agent-id>";
 CloudAppEvents
 | where Timestamp between (fromUtc .. untilUtc)
 | where ActionType in ("InvokeAgent", "ExecuteToolBySDK", "ExecuteToolByGateway", "ExecuteToolByMCPServer")
-| where tostring(RawEventData.AgentId) =~ pilotAgent or tostring(RawEventData.TargetAgentId) =~ pilotAgent
+| extend InvokedAgentId = tostring(RawEventData.TargetAgentId),
+         ExecutingAgentId = iff(ActionType == "InvokeAgent", "", tostring(RawEventData.AgentId)),
+         CallerAgentId = iff(ActionType == "InvokeAgent", tostring(RawEventData.AgentId), ""),
+         PlatformAgentId = coalesce(tostring(RawEventData.PlatformTargetAgentId), tostring(RawEventData.PlatformAgentId))
+| where InvokedAgentId =~ pilotAgent or ExecutingAgentId =~ pilotAgent or PlatformAgentId =~ pilotAgent
 | project Timestamp, ActionType, ReportId, AccountObjectId,
-          AgentId=tostring(RawEventData.AgentId), TargetAgentId=tostring(RawEventData.TargetAgentId),
-          ConversationId=tostring(RawEventData.ConversationId), ToolId=tostring(RawEventData.ToolId),
-          ToolName=tostring(RawEventData.ToolName), RawEventData
+          InvokedAgentId, ExecutingAgentId, CallerAgentId, PlatformAgentId,
+          UserKey=tostring(RawEventData.UserKey),
+          ConversationId=tostring(RawEventData.ConversationId),
+          TraceId=tostring(RawEventData.TraceId), SpanId=tostring(RawEventData.OpId),
+          ToolId=tostring(RawEventData.ToolId), ToolName=tostring(RawEventData.ToolName),
+          RawEventData
 | order by Timestamp asc
