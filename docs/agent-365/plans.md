@@ -4,6 +4,8 @@
 
 Can a reviewer start with a denied third-party Hugging Face MCP search and identify the same tool attempt in another Microsoft service? Compare Copilot Studio, a published Microsoft Foundry agent and the native Codex desktop app. A registry entry identifies an agent. An endpoint record identifies a device or process. An individual tool call requires an identifier or a demonstrated mapping that distinguishes concurrent attempts.
 
+[Capability matrix for the original pilot and the replay](capability-matrix.png)
+
 ## Completion criteria
 
 For each client, replay the same two prompts and export the gateway decision for each attempt. Compare each decision with Agent 365 activity, Defender for Endpoint and the Agent 365 Tooling Gateway wherever supported. Record the common identifier and its source, or the precise reason a reviewer cannot make that link. Deliver a before-and-after PDF and reproducible queries, publish sanitized results here, then verify removal of billable replay resources.
