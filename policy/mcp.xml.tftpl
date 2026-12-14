@@ -84,7 +84,7 @@ foreach (var key in context.Request.Headers.Keys) {
   }
   continue;
  }
- if (fromFoundry &amp;&amp; System.Text.RegularExpressions.Regex.IsMatch(key, "^[A-Za-z0-9-]{1,48}$")) { result["rejectedHeaderName"] = name; }
+ if ((fromFoundry || (string)result["surface"] == "Agent 365 Tooling Gateway") &amp;&amp; System.Text.RegularExpressions.Regex.IsMatch(key, "^[A-Za-z0-9-]{1,48}$")) { result["rejectedHeaderName"] = name; }
  return result.ToString(Newtonsoft.Json.Formatting.None);
 }
 if (rejectedHeaders.Count &gt; 0) {

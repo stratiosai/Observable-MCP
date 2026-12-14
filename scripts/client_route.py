@@ -1,4 +1,4 @@
-"""Install a dedicated Studio or desktop route on an existing pilot APIM gateway.
+"""Install a dedicated Studio, desktop or Agent 365 route on an existing pilot APIM gateway.
 
 The original hf-lab backend, logger and resource diagnostics must already exist.
 Requires requests and an authenticated Azure CLI working in the selected tenant.
@@ -15,6 +15,7 @@ import requests
 CLIENTS = {
     "studio": ("hf-studio", "Studio pilot MCP", "Copilot Studio OAuth connection"),
     "desktop": ("hf-codex", "Codex desktop pilot MCP", "Codex"),
+    "governed": ("hf-governed", "Agent 365 Tooling Gateway pilot MCP", "Agent 365 Tooling Gateway"),
 }
 
 
