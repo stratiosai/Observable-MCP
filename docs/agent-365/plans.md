@@ -15,6 +15,12 @@ Can a reviewer start with a denied third-party Hugging Face MCP search and ident
 - [ ] Render a new comparison PDF with actual observed rows and query windows, record unsupported or unmatched paths, and publish the sanitized results and replay instructions to this repository.
 - [ ] After evidence export, remove newly billable lab resources and the pilot PAYG link. Track evaluation expiry, offboard the dedicated pilot endpoint sensor with the owner, remove temporary permissions and verify the resulting state.
 
+## Rebuild checks before starting an hourly gateway
+
+The 13 December readiness check found the original Dataverse trial environment in Succeeded state with an advertised expiry of 12 January 2027. Use the saved agent and connector solution exports if the environment has expired. The Codex project configuration still resolved to a local bridge executable, script and settings file; the bridge environment reported MSAL 1.40.0 and mcp-proxy 0.15.2. Bind its gateway URL to the verified new deployment.
+
+All three Terraform roots passed local validation. The Azure model catalog listed GPT-4.1-mini version 2025-04-14 on Global Standard in East US 2. Recheck quota and availability during deployment. The sole password credentials on both the Foundry and Studio client registrations had already expired. Issue new short-lived credentials when the OAuth connections are ready to configure, store each value privately, update the matching connection and verify a fresh delegated token. The public desktop client uses PKCE.
+
 ## Baseline and runtime acceptance
 
 | Client | Archived gateway request prefixes (allow / deny) | Agent 365 observability | Defender for Endpoint | Agent 365 Tooling Gateway |
