@@ -19,5 +19,16 @@
     "passed": 17,
     "failed": 0,
     "proxyDetected": false
+  },
+  "tenantDeviceInventory": {
+    "onboardingStatus": "Onboarded",
+    "sensorHealth": "Active",
+    "osPlatform": "macOS",
+    "edrDeviceIdPrefix": "fff922cb",
+    "localSensorIdComparisonMatches": true
+  },
+  "firstScopedHuntingReadback": {
+    "activeNativeCodexProfileRows": 0,
+    "apimNetworkRows": 0
   }
 }
