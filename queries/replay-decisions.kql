@@ -1,0 +1,24 @@
+// Azure Log Analytics. Replace the UTC window, run label and Application Insights resource ID.
+let startUtc = datetime(2026-12-14T00:00:00Z);
+let endUtc = datetime(2026-12-14T01:00:00Z);
+let runId = "<pilot-run-id>";
+let insightsResourceId = "<app-insights-resource-id>";
+AppTraces
+| where TimeGenerated between (startUtc .. endUtc)
+| where _ResourceId =~ insightsResourceId and Message == "mcp.decision"
+| extend Audit = parse_json(tostring(Properties.audit))
+| where tostring(Audit.schema) == "mcp.lab.v1" and tostring(Audit.runId) == runId
+| where tostring(Audit.method) == "tools/call"
+| project TimeGenerated, OperationId, ParentId, Audit
+| join kind=leftouter (
+    AppRequests
+    | where TimeGenerated between (startUtc .. endUtc) and _ResourceId =~ insightsResourceId
+    | project OperationId, ParentId=Id, HTTP=ResultCode, HttpSuccess=Success, DurationMs
+) on OperationId, ParentId
+| project TimeGenerated, Client=tostring(Audit.surface), ClientId=tostring(Audit.clientId),
+          TenantId=tostring(Audit.tid), ActorId=tostring(Audit.userOid), Roles=Audit.roles,
+          Tool=tostring(Audit.tool), Decision=tostring(Audit.decision), Reason=tostring(Audit.reason),
+          Branch=tostring(Audit.branch), HTTP, HttpSuccess, DurationMs,
+          RequestId=tostring(Audit.requestId), ClientCaseRef=tostring(Audit.clientCaseRef),
+          OperationId, ParentId, Audit
+| order by TimeGenerated asc
