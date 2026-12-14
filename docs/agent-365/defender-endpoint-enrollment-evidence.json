@@ -1,0 +1,23 @@
+{
+  "checkedAtUtc": "2026-12-14T03:01:34.791283+00:00",
+  "connectivityPackage": "Microsoft Defender for Endpoint streamlined macOS local script",
+  "localHealth": {
+    "healthy": true,
+    "licensed": true,
+    "full_disk_access_enabled": true,
+    "real_time_protection_enabled": true
+  },
+  "sensorVersion": "101.26102.0009",
+  "enrollmentOrganizationMatchesSignedProfile": true,
+  "localEdrIdentifierPresent": true,
+  "firstPostEnrollmentDefenderInventory": {
+    "windowHours": 24,
+    "macs": 0,
+    "onboarded": 0
+  },
+  "streamlinedConnectivityTest": {
+    "passed": 17,
+    "failed": 0,
+    "proxyDetected": false
+  }
+}
