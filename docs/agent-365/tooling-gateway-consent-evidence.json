@@ -45,5 +45,16 @@
       }
     ]
   },
-  "studioCatalogImmediatelyAfterGrant": "No matching MCP servers"
+  "studioCatalogImmediatelyAfterGrant": "No matching MCP servers",
+  "registryApprovalRetry": {
+    "dateUtc": "2026-12-14",
+    "listing": "ext_StratiosAPIM",
+    "declaredTools": ["hf_repo_info", "hf_models_search"],
+    "adminSession": "Fresh Microsoft 365 work-account session after the temporary role assignment",
+    "consentCallback": "admin_consent=True",
+    "registryResult": "Couldn't complete consent for one or more apps backing this MCP server. Try again.",
+    "graphReadback": "Both pilot AllPrincipals delegated grants were still present after the callback",
+    "temporaryGlobalAdministratorRemoved": true,
+    "governedInvocationVerified": false
+  }
 }
