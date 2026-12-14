@@ -51,6 +51,28 @@
     "scope": "Mcp.Invoke",
     "callerObjectIdPrefix": "958e3399",
     "oauthClientIdPrefix": "43194124",
-    "correlationBasis": "Same delegated connection, tool and bounded UTC window. Foundry and APIM use different identifiers."
+    "correlationBasis": "Full Purview Audit TraceId equals the Azure Monitor OperationId. The invocation parent supplies the same delegated caller as APIM.",
+    "agent365Audit": {
+      "queriedUtc": "2026-12-14T03:17:18.544626+00:00",
+      "events": [
+        "InvokeAgent",
+        "ExecuteToolBySDK",
+        "InferenceCall"
+      ],
+      "exactFields": {
+        "auditTraceIdPrefix": "bca55266",
+        "apimOperationIdPrefix": "bca55266",
+        "auditConversationIdPrefix": "bca55266",
+        "invocationOpIdPrefix": "10f42f0f",
+        "toolParentIdPrefix": "10f42f0f",
+        "inferenceParentIdPrefix": "10f42f0f",
+        "callerObjectIdPrefix": "958e3399",
+        "agentIdPrefix": "d2ab12fa"
+      },
+      "fullTraceMatchesAppInsightsOperationId": true,
+      "auditToolName": "mcp_hf_lab.hf_repo_info",
+      "inferenceTraceField": "CopilotEventData.TraceId",
+      "inferenceConversationField": "CopilotEventData.ConversationId"
+    }
   }
 }

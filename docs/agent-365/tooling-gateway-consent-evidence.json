@@ -27,5 +27,23 @@
       "observedScope": "Tools.ListInvoke.All"
     }
   ],
-  "interpretation": "Both Consent to application records target the proxy. The Add delegated permission grant event refers to the BYO resource and the proxy client in the Tools.ListInvoke.All relationship. The BYO client did not have a separate PlatformRuntime.Internal.All grant in Graph. This establishes Graph consent state, not registry publication."
+  "historicalInterpretation": "Both Consent to application records target the proxy. The Add delegated permission grant event refers to the BYO resource and the proxy client in the Tools.ListInvoke.All relationship. The BYO client did not have a separate PlatformRuntime.Internal.All grant in Graph. This establishes Graph consent state, not registry publication.",
+  "approvedEntraGrant": {
+    "readbackUtc": "2026-12-14T03:17:40.405456+00:00",
+    "verifiedGrants": [
+      {
+        "client": "ext_StratiosAPIM-A365Proxy",
+        "resource": "ext_StratiosAPIM - BYO",
+        "scope": "Tools.ListInvoke.All",
+        "consentType": "AllPrincipals"
+      },
+      {
+        "client": "ext_StratiosAPIM - BYO",
+        "resource": "Agent Tools",
+        "scope": "PlatformRuntime.Internal.All",
+        "consentType": "AllPrincipals"
+      }
+    ]
+  },
+  "studioCatalogImmediatelyAfterGrant": "No matching MCP servers"
 }
