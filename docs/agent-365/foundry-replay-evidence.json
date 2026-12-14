@@ -33,5 +33,24 @@
       "appInsightsOperationIdPrefix": "cb7cb2d1",
       "clientOutcome": "Foundry tool_user_error (400)"
     }
-  ]
+  ],
+  "successfulLookupRetry": {
+    "observedVia": "Live Foundry Responses API, independently of the earlier OBS take",
+    "clientRequestUtc": "2026-12-14T02:27:24.762184+00:00",
+    "gatewayUtc": "2026-12-14T02:27:28.7042132Z",
+    "tool": "hf_repo_info",
+    "clientStatus": "completed",
+    "clientMessage": "The license for the model openai-community/gpt2 is MIT.",
+    "foundryResponseIdPrefix": "0efd40dc",
+    "foundryToolCallIdPrefix": "0efd40dc",
+    "gatewayHttp": 200,
+    "gatewayReason": "allowed",
+    "gatewayRequestIdPrefix": "b6a35b2f",
+    "appInsightsOperationIdPrefix": "bca55266",
+    "role": "Mcp.Reader",
+    "scope": "Mcp.Invoke",
+    "callerObjectIdPrefix": "958e3399",
+    "oauthClientIdPrefix": "43194124",
+    "correlationBasis": "Same delegated connection, tool and bounded UTC window. Foundry and APIM use different identifiers."
+  }
 }
