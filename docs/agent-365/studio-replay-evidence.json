@@ -1,0 +1,67 @@
+{
+  "source": "Azure Log Analytics, Application Insights AppTraces and AppRequests",
+  "client": "Copilot Studio Preview, MCP Permission Lab, Pilot MCP Gateway connection",
+  "route": "/hf-studio/mcp",
+  "identifierHandling": "For sharing, identifiers are truncated to eight characters. The join used full IDs.",
+  "join": "AppTraces.OperationId == AppRequests.OperationId and AppTraces.ParentId == AppRequests.Id",
+  "records": [
+    {
+      "timeUtc": "2026-12-14T01:37:02.0618586Z",
+      "tool": "hf_repo_info",
+      "actorObjectIdPrefix": "969cd2fe",
+      "oauthClientIdPrefix": "6cae9408",
+      "scope": "Mcp.Invoke",
+      "roles": [
+        "Mcp.Reader"
+      ],
+      "http": 200,
+      "decision": "allow",
+      "reason": "allowed",
+      "branch": "allow_pre_forward",
+      "requiredRole": "Mcp.Reader|Mcp.Analyst",
+      "gatewayRequestIdPrefix": "6878045b",
+      "operationIdPrefix": "874f248c",
+      "parentSpanIdPrefix": "5e0def30"
+    },
+    {
+      "timeUtc": "2026-12-14T01:37:34.1764686Z",
+      "tool": "hf_models_search",
+      "actorObjectIdPrefix": "969cd2fe",
+      "oauthClientIdPrefix": "6cae9408",
+      "scope": "Mcp.Invoke",
+      "roles": [
+        "Mcp.Reader"
+      ],
+      "http": 403,
+      "decision": "deny",
+      "reason": "missing_analyst",
+      "branch": "deny_pre_forward",
+      "requiredRole": "Mcp.Analyst",
+      "gatewayRequestIdPrefix": "78e86bb0",
+      "operationIdPrefix": "1d84da92",
+      "parentSpanIdPrefix": "a598d39a"
+    }
+  ],
+  "purview": {
+    "startUtc": "2026-12-14T01:34:00+00:00",
+    "endUtc": "2026-12-14T01:42:00+00:00",
+    "auditIngestionEnabled": true,
+    "queries": [
+      {
+        "recordType": "AIInvokeAgent",
+        "rowsInWindow": 0,
+        "matched": 0
+      },
+      {
+        "recordType": "AIExecuteTool",
+        "rowsInWindow": 0,
+        "matched": 0
+      },
+      {
+        "recordType": "AIInferenceCall",
+        "rowsInWindow": 0,
+        "matched": 0
+      }
+    ]
+  }
+}

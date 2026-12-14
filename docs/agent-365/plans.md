@@ -4,7 +4,7 @@
 
 Can a reviewer start with a denied third-party Hugging Face MCP search and identify the same tool attempt in another Microsoft service? Compare Copilot Studio, a published Microsoft Foundry agent and the native Codex desktop app. A registry entry identifies an agent. An endpoint record identifies a device or process. An individual tool call requires an identifier or a demonstrated mapping that distinguishes concurrent attempts.
 
-[Capability matrix for the original pilot and the replay](capability-matrix.png)
+[Eight-service capability matrix with replay results](capability-matrix.md) · [Original pilot matrix](capability-matrix.png)
 
 ## Completion criteria
 
@@ -49,6 +49,8 @@ All three Terraform roots passed local validation. The Azure model catalog liste
 | Defender for Endpoint, Mac | The Microsoft sensor and extensions were installed. Local health reported `licensed=false`, empty organization ID and `full_disk_access_enabled=false` at the check. | Device and process evidence is awaiting tenant enrollment, Full Disk Access and hunting readback. |
 
 The Foundry portal's “Last used” field on Details showed “Never” while Activity reported sessions. Retain the source tab and query window alongside each export because these fields describe different views and can update on different schedules.
+
+The recorded Studio **Preview** replay exercised both tools through its existing direct APIM connection. Log Analytics returned request `6878045b…` at 01:37:02.061 UTC with HTTP 200 and request `78e86bb0…` at 01:37:34.176 UTC with HTTP 403 and `missing_analyst`. Both belonged to the same delegated Reader and OAuth client. In an earlier troubleshooting take the gateway rejected a lookup fixture with `invalid_arguments`. The limited lookup succeeded once the prompt supplied the exact approved field list. The recorded Azure portal query joined each decision to its own HTTP span. The three Purview audit types returned zero rows for the 01:34–01:42 UTC window at the initial check. [Sanitized query rows](studio-replay-evidence.json)
 
 Microsoft lists Codex Desktop and its MCP configuration as discoverable on macOS. Local discovery requires Defender for Endpoint Plan 2, onboarding, a sensor at version `101.26072.0017` or later and active real-time antivirus protection. The replay Mac reported `101.26102.0009`, active mode and real-time protection enabled. Enrollment and Full Disk Access are outstanding. Defender risk indicators require Agent 365 with Defender for Endpoint Plan 2, or Microsoft 365 E7. [macOS support matrix](https://learn.microsoft.com/en-us/defender-endpoint/ai-agent-support-matrix#macos) · [Discovery and licensing prerequisites](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents#prerequisites)
 

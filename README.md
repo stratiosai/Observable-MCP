@@ -31,6 +31,8 @@ The incident was created by a deliberately scoped Sentinel analytics rule. Defen
 
 ## Agent 365 and Defender replay checkpoint
 
+The [updated eight-service capability matrix](docs/agent-365/capability-matrix.md) distinguishes policy enforcement, audit search, catalog registration and endpoint telemetry. A fresh Studio Preview recording reproduced the Reader permission boundary on the direct APIM connection. Log Analytics joined both requests to their HTTP spans. The same delegated user and OAuth client performed a lookup at 01:37:02.061 UTC (200) and a search at 01:37:34.176 UTC (403, `missing_analyst`). [Sanitized Studio evidence](docs/agent-365/studio-replay-evidence.json)
+
 Agent 365 showed the Stratios Foundry agent with one active user and three sessions. The agent's record contained an Entra agent ID. The Active users table was empty, and searches for `AIInvokeAgent`, `AIExecuteTool` and `AIInferenceCall` returned zero rows from 00:25 to 01:20 UTC on December 14. These are aggregate usage and audit-search results. User-to-tool-call attribution still requires an individual event tied to the APIM request. [Replay evidence and permissions](docs/agent-365/plans.md)
 
 The Tooling Gateway catalog displayed the pending Hugging Face publish request and both declared tools. Entra confirmed the proxy's delegated grant. Registry publication and a governed invocation are pending. Microsoft lists Copilot Studio in the BYO preview. Foundry and native Codex use their direct APIM routes for this comparison. [Microsoft BYO support and approval](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server)
