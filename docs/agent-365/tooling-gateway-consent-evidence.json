@@ -54,6 +54,13 @@
     "consentCallback": "admin_consent=True",
     "registryResult": "Couldn't complete consent for one or more apps backing this MCP server. Try again.",
     "graphReadback": "Both pilot AllPrincipals delegated grants were still present after the callback",
+    "entraRetryWindow": {
+      "startUtc": "2026-12-14T03:28:00Z",
+      "endUtc": "2026-12-14T03:33:00Z",
+      "proxySignIn": {"utc": "2026-12-14T03:30:09Z", "code": 65001},
+      "proxyConsent": {"utc": "2026-12-14T03:30:21.5071588Z", "result": "success"},
+      "observedByoSignInsOrConsentEvents": 0
+    },
     "temporaryGlobalAdministratorRemoved": true,
     "governedInvocationVerified": false
   }
