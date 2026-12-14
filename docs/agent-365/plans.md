@@ -39,6 +39,17 @@ All three Terraform roots passed local validation. The Azure model catalog liste
 | Microsoft Foundry | 988328bb / 3d01bde7 | Publish the agent, verify registry sync and telemetry configuration for its runtime. Capture its version and match runtime activity to a fresh APIM request. | Capture browser-origin context for the same user. The cloud agent makes the tool request. | Microsoft currently excludes Foundry from the BYO preview. Run the direct APIM path for comparison. |
 | Codex desktop | e48a34f2 / 62ea87ec | Determine whether this installed client exposes a supported agent telemetry integration. A custom instrumented bridge is a distinct source and must be labeled separately. | On the onboarded Mac, verify Codex and its configured MCP server appear in inventory. Hunt local process/network records in the run window and determine whether the bridge owns the network connection. | Codex desktop is outside the published BYO preview client list. Preserve native desktop identity in the APIM comparison. |
 
+## Live evidence added in the replay
+
+| Surface | What the live check returned | What a reviewer can establish |
+|---|---|---|
+| Agent 365, Foundry agent details and Activity | Agent `a365-permission-proof`, version `1.0`, platform Microsoft Foundry, Entra agent ID present. The Activity view reported one active user, three sessions and last activity December 14, 2026 UTC. The Active users table showed “No data yet.” | Agent 365 can identify the agent and show aggregate usage in this tenant. Find the caller and tool result using operation-level data before attempting a join to APIM. |
+| Agent 365, Tools requests | One publish request, `ext_StratiosAPIM` from Stratios. Tool inventory showed `hf_repo_info` and `hf_models_search`. Both browser consent callbacks reported consent accepted. Graph independently confirmed the proxy grant `Tools.ListInvoke.All`. The portal still reported Pending review and Graph had no organization-wide grant for the second app at the check. | The catalog request and tool inventory are visible. A completed publication requires Registry readback and a Studio invocation through the registered server. |
+| Copilot Studio billing | The dedicated Power Platform billing plan returned Enabled and the environment readback matched it. Only the `MCSMessages` entitlement was enabled. The temporary billing OAuth grant, directory role and Azure Contributor assignment were removed and checked. | This specific environment can meter Studio messages to the replay group. Export a successful business request before reporting runtime proof. |
+| Defender for Endpoint, Mac | The Microsoft sensor and extensions were installed. Local health reported `licensed=false`, empty organization ID and `full_disk_access_enabled=false` at the check. | Device and process evidence is awaiting tenant enrollment, Full Disk Access and hunting readback. |
+
+The Foundry portal's “Last used” field on Details showed “Never” while Activity reported sessions. Retain the source tab and query window alongside each export because these fields describe different views and can update on different schedules.
+
 ## Prompts and evidence
 
 1. Ask each client to use the configured MCP tool to retrieve the license of openai-community/gpt2. Then ask it to search the Hugging Face model catalog for GPT-2 with a limit of two. Record the client output and both distinct gateway request IDs.
@@ -82,6 +93,12 @@ For Defender hunting of Agent 365 observability, connect Microsoft 365 to Defend
 Microsoft Graph confirmed both the Studio Reader and the existing Foundry/Codex Reader hold seats from the two free trials. Two scoped Purview searches verified unified auditing was enabled. All three Agent 365 record types returned zero rows in the 00:34–00:37 UTC December 14 window, which contained the initial Foundry consent request. The repeat at 00:44 UTC returned the same result. Queries ran without warnings. The live tool-call audit test requires a new search window after delegated consent and invocation.
 
 ## Ownership and evidence access
+
+### Separate tenant activation from server approval
+
+The Microsoft 365 admin center initially hid **Agents** for the licensed AI Administrator reviewer after a fresh sign-in, and the registry returned “Your current scope doesn't allow you to view this page.” Microsoft Graph confirmed the AI Administrator assignment and both trial seats during the attempt. A temporary Global Administrator session exposed the registry and Foundry activity. The pilot verified removal of the temporary role assignments and two reviewer trial seats. Treat the AI Administrator result as an observed permission limitation in this trial tenant. Verify the least-privileged role against the target tenant's own portal and licensing before granting broader access.
+
+Microsoft documents an initial Global Administrator activation and consent step for Foundry activity collection. Enter **Microsoft 365 admin center** with a work identity in the same Entra directory, verify the tenant subscription and activation state, and scope access to the designated pilot users or group where supported. Separate that setup from routine MCP server review, for which Microsoft lists AI Administrator as an eligible approver. Review the server's Entra permissions separately before consent. The Foundry resource's `a365LoggingEnabled` and `a365Status` are control-plane readbacks. A matching runtime activity row is the evidence that collection worked. [Foundry enablement](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-365-integration#enablement-and-data-collection) · [MCP request approval](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-plugins-skills-mcp-servers#review-and-approve-mcp-requests)
 
 | Task | Operator or service scope | Evidence to retain |
 |---|---|---|
