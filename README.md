@@ -45,6 +45,8 @@ The Stratios replay verified the Microsoft 365 connector was Connected in Defend
 
 Defender for Endpoint Plan 2 provides local agent discovery with an onboarded, supported Mac and active protection. Agent 365 with Defender for Endpoint Plan 2, or Microsoft 365 E7, adds documented posture and risk features. Codex registers the pilot bridge as a local stdio MCP, so start with `AgentsInfo.RawAgentInfo.localAgentMetadata.localMcps`. Use device network telemetry to investigate which process connected to APIM. That evidence covers the device and process. Use APIM for the delegated user, tool, role and gateway decision. [Codex inventory query](queries/endpoint-codex-profile.kql) · [Endpoint network query](queries/endpoint-pilot-network.kql) · [Defender discovery prerequisites](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents#prerequisites)
 
+The enrolled device reported 60 network and 637 process records in the initial scoped hunt. The later recorded query showed 23 Codex or ChatGPT process events, with zero matching pilot bridge commands. No network event in the initial hunt matched the APIM hostname. [Endpoint coverage query](queries/endpoint-telemetry-coverage.kql) · [Observed endpoint records](docs/agent-365/defender-endpoint-enrollment-evidence.json)
+
 ## What to license and who needs access
 
 The observed product configuration and the proposed replay permissions serve different purposes. The following roles are scoped starting points for separate operators. The pilot used a more privileged operator for some setup steps and did not validate a minimum-role deployment in Stryker.

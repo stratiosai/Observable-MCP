@@ -26,3 +26,7 @@ Microsoft's separate Agent 365 integration with Azure AI Gateway can discover an
 [Observed Foundry and Studio audit correlations](foundry-studio-audit-correlation.json). The Foundry search tool audit has no error code. The correlated APIM row is the evidence for the 403 and the policy reason.
 
 [Sanitized local Defender enrollment readback](defender-endpoint-enrollment-evidence.json)
+
+The enrolled Mac reported 637 process and 60 network rows in the observed post-enrollment window. Eighteen process rows matched `codex` or `ChatGPT`. No row in the matching process set contained the pilot bridge command, and no network row named the pilot APIM hostname. A local process event establishes executable activity. [Defender coverage query](../../queries/endpoint-telemetry-coverage.kql) · [Observed process counts](defender-endpoint-enrollment-evidence.json)
+
+Entra logged two successful consent attempts against the Agent 365 proxy. Graph verification still requires a separate BYO client grant and the Microsoft 365 registry readback before counting a Tooling Gateway invocation. [Redacted Entra consent readback](tooling-gateway-consent-evidence.json)

@@ -1,0 +1,17 @@
+// Defender Advanced Hunting. Use the device ID verified in Device inventory.
+// Process events and MCP application-level activity answer different questions.
+let deviceId = "<verified-defender-device-id>";
+let startUtc = ago(2h);
+let gatewayHost = "<apim-hostname>";
+union
+    (DeviceNetworkEvents
+    | where Timestamp >= startUtc and DeviceId == deviceId
+    | summarize Rows = count(), PilotMatches = countif(RemoteUrl contains gatewayHost), LastUtc = max(Timestamp)
+    | extend Source = "Network: APIM hostname"),
+    (DeviceProcessEvents
+    | where Timestamp >= startUtc and DeviceId == deviceId
+    | summarize Rows = count(),
+        PilotMatches = countif(FileName in~ ("ChatGPT", "Codex", "mcp-proxy") or ProcessCommandLine contains "desktop_pilot.py"),
+        LastUtc = max(Timestamp)
+    | extend Source = "Process: desktop agent or bridge")
+| project Source, Rows, PilotMatches, LastUtc

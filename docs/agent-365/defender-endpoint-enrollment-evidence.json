@@ -30,5 +30,61 @@
   "firstScopedHuntingReadback": {
     "activeNativeCodexProfileRows": 0,
     "apimNetworkRows": 0
+  },
+  "scopedProcessAndNetworkReadback": {
+    "windowStartUtc": "2026-12-14T03:01:00Z",
+    "networkRows": 60,
+    "rowsMatchingPilotApimHostname": 0,
+    "processRows": 637,
+    "matchingDesktopProcessRows": [
+      {
+        "name": "codex",
+        "initiatingProcess": "codex",
+        "rows": 10,
+        "firstUtc": "2026-12-14T03:01:21Z",
+        "lastUtc": "2026-12-14T03:04:18Z"
+      },
+      {
+        "name": "ChatGPT",
+        "initiatingProcess": "chatgpt",
+        "rows": 6,
+        "firstUtc": "2026-12-14T03:03:17Z",
+        "lastUtc": "2026-12-14T03:07:00Z"
+      },
+      {
+        "name": "codex",
+        "initiatingProcess": "skycomputeruseservice",
+        "rows": 2,
+        "firstUtc": "2026-12-14T03:03:36Z",
+        "lastUtc": "2026-12-14T03:07:07Z"
+      }
+    ],
+    "rowsMatchingLocalPilotBridgeCommand": 0,
+    "diagnosticCurlUtc": "2026-12-14T03:04:28Z",
+    "diagnosticCurlHttpStatus": 401,
+    "diagnosticCurlEndpointRows": 0,
+    "interpretation": "Process startup telemetry shows executable activity. It does not establish an MCP configuration or business tool invocation."
+  },
+  "recordedProcessReadback": {
+    "observedAtUtc": "2026-12-14T03:14:11Z",
+    "windowStartUtc": "2026-12-14T03:01:00Z",
+    "queryResultGroups": [
+      {
+        "process": "codex",
+        "initiator": "codex",
+        "events": 10
+      },
+      {
+        "process": "ChatGPT",
+        "initiator": "chatgpt",
+        "events": 10
+      },
+      {
+        "process": "codex",
+        "initiator": "skycomputeruseservice",
+        "events": 3
+      }
+    ],
+    "pilotBridgeMatches": 0
   }
 }

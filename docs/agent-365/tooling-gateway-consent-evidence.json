@@ -1,0 +1,31 @@
+{
+  "source": "Microsoft Entra directoryAudits and current oauth2PermissionGrants",
+  "utcWindow": [
+    "2026-12-14T00:40:00Z",
+    "2026-12-14T03:11:00Z"
+  ],
+  "auditEvents": [
+    {
+      "utc": "2026-12-14T01:19:37.8786369Z",
+      "activity": "Consent to application",
+      "result": "success",
+      "firstTargetDisplayName": "ext_StratiosAPIM-A365Proxy",
+      "observedScope": "Tools.ListInvoke.All"
+    },
+    {
+      "utc": "2026-12-14T01:17:05.439872Z",
+      "activity": "Consent to application",
+      "result": "success",
+      "firstTargetDisplayName": "ext_StratiosAPIM-A365Proxy",
+      "observedScope": "Tools.ListInvoke.All"
+    },
+    {
+      "utc": "2026-12-14T01:17:05.3148784Z",
+      "activity": "Add delegated permission grant",
+      "result": "success",
+      "firstTargetDisplayName": "ext_StratiosAPIM - BYO",
+      "observedScope": "Tools.ListInvoke.All"
+    }
+  ],
+  "interpretation": "Both Consent to application records target the proxy. The Add delegated permission grant event refers to the BYO resource and the proxy client in the Tools.ListInvoke.All relationship. The BYO client did not have a separate PlatformRuntime.Internal.All grant in Graph. This establishes Graph consent state, not registry publication."
+}
